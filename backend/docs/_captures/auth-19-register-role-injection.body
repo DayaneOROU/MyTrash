@@ -1,1 +1,0 @@
-{"token":"8|T3xk6ZUt28QtzYfp2bH6CgzxbRh2zsIEDISt6J8Rd6a5a82c","token_type":"Bearer","user":{"id":6,"name":"Menage Role Force","email":"role.force@example.test","phone":null,"role":"household","sector":{"id":1,"name":"Secteur Centre","code":"CTR-01"},"latitude":6.3712,"longitude":2.3915,"address_note":null,"is_active":true,"must_change_password":false,"last_login_at":null}}

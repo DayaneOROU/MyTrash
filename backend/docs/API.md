@@ -418,7 +418,7 @@ Erreurs :
 | 422 | position hors secteur | `Votre position est hors des secteurs couverts.` (`errors.latitude`) |
 | 422 | e-mail déjà utilisé | `Cette adresse e-mail est déjà utilisée.` (`errors.email`) |
 | 422 | validation | voir `errors.*` (nom, e-mail, mot de passe, coordonnées) |
-| 429 | > 10 inscriptions/minute par IP | *non testé* |
+| 429 | > 10 inscriptions/minute par IP | `{"message":"Trop de tentatives. Réessayez dans une minute.","code":"too_many_attempts"}` + `Retry-After` (harmonisé avec login, capture `cs-04-register-429`) |
 
 Injection de rôle ignorée (le compte créé est un ménage) :
 
@@ -691,7 +691,7 @@ vérification : 10 tentatives/minute, puis 429 + `Retry-After` en secondes (voir
 
 | Méthode | URL | Rôles | Middlewares |
 |---|---|---|---|
-| POST | `/api/auth/register` | public | `throttle:10,1` |
+| POST | `/api/auth/register` | public | `throttle:register` (10/min par IP) |
 | POST | `/api/auth/login` | public | `throttle:login` |
 | POST | `/api/auth/logout` | authentifié | `auth:sanctum`, `active` |
 | GET | `/api/auth/me` | authentifié | `auth:sanctum`, `active` |
@@ -1044,6 +1044,7 @@ secteur de l'éboueur** (`sector_id`) : un signalement d'un autre secteur est in
 | POST | `/api/collector/location` | 200 objet court |
 | GET | `/api/collector/sector-change-requests` | 200 paginé |
 | POST | `/api/collector/sector-change-requests` | 201 `data` = `SectorChangeRequest` |
+| GET | `/api/collector/sectors` | 200 tableau de secteurs disponibles |
 | GET | `/api/collector/map` | 200 tableau `MapMarker` |
 
 ### 5.1 `GET /api/collector/reports` — signalements en attente du secteur
@@ -1475,6 +1476,54 @@ HTTP 200 — un ménage en attente (rouge) et un autre non (vert) :
 }
 ```
 
+
+### 5.8 `GET /api/collector/sectors` — secteurs disponibles pour un changement
+
+Renvoie **tous les secteurs sauf celui de l'éboueur connecté**, triés par nom. Sert à alimenter
+le choix de destination d'une demande de changement de secteur (§5.6) : le serveur refuse de
+toute façon une demande vers le secteur courant (`422`), cette liste évite l'appel inutile.
+
+Un éboueur **sans** secteur (`sector_id = null`) verrait **tous** les secteurs (cas non testé :
+aucun éboueur sans secteur dans les données seedées).
+
+Pas de pagination : la liste est volontairement courte.
+
+```bash
+curl http://127.0.0.1:8000/api/collector/sectors \
+  -H "Accept: application/json" -H "Authorization: Bearer $EBOUEUR_TOKEN"
+```
+
+HTTP 200 — l'éboueur du Secteur Centre ne voit que le Secteur Nord :
+
+```
+{
+    "message": "Secteurs disponibles.",
+    "data": [
+        {
+            "id": 2,
+            "name": "Secteur Nord",
+            "code": "NRD-01"
+        }
+    ]
+}
+```
+
+
+| Champ | Type | Description |
+|---|---|---|
+| `data[].id` | int | identifiant du secteur (à passer en `to_sector_id`) |
+| `data[].name` | string | nom lisible |
+| `data[].code` | string | code court |
+
+Erreurs :
+
+| HTTP | Cas | `message` |
+|---|---|---|
+| 401 | jeton absent/invalide | `Unauthenticated.` |
+| 403 | jeton d'un autre rôle (ménage, admin…) | `Accès refusé pour votre rôle.` |
+| 403 | `must_change_password = true` | `code: password_change_required` (§2.4) |
+
+Captures : `cs-01-success`, `cs-02-household-403`, `cs-03-no-token` (`docs/_captures/`).
 
 ---
 
@@ -3360,6 +3409,7 @@ tant que `must_change_password = true`).
 | GET | `/api/sector` | tous |
 | POST | `/api/device-tokens` | tous |
 | DELETE | `/api/device-tokens/{token}` | tous |
+| GET | `/api/collector/sectors` | collector (§5.8) |
 | GET | `/api/collector/map` | collector |
 | GET | `/api/admin/map` | sector_admin, super_admin |
 
@@ -4015,7 +4065,7 @@ Les ménages **sans coordonnées** (`latitude` ou `longitude` nulles) sont **exc
 | `collected_at` | string | oui | horodatage du ramassage |
 | `collected_by` | int | non | id de l'éboueur |
 
-> Les 5 formes de `Report` (9.5, 9.7, 9.8) et les 2 formes de `SectorChangeRequest`
+> Les 3 formes de `Report` (9.5, 9.7, 9.8) et les 2 formes de `SectorChangeRequest`
 > (9.12, 9.13) sont **différentes** : ne pas réutiliser une seule classe Dart sans mapper
 > explicitement les champs.
 
@@ -4112,7 +4162,7 @@ immédiatement.
 | **Écriture sur les ménages** | *Absent*. `/api/admin/households` est en lecture seule : pas de création/modification/suppression d'un ménage par l'admin (uniquement via `register` par le ménage). |
 | **Modification d'un signalement** | *Absent*. Seuls `POST` (créer), `PATCH .../cancel` (annuler) et `POST .../collect` (ramasser) existent. Pas de réouverture, pas de suppression. |
 | **Annulation d'une demande de changement de secteur par l'éboueur** | *Absent*. Une demande `pending` ne peut être ni annulée ni modifiée ; elle bloque toute nouvelle demande (`409`). |
-| **Liste des secteurs pour un ménage ou un éboueur** | *Absent*. `GET /api/admin/sectors` est réservé aux admins : l'éboueur ne peut pas découvrir les `to_sector_id` disponibles via l'API. |
+| **Liste des secteurs pour un ménage** | *Partiel*. `GET /api/collector/sectors` existe pour l'éboueur (§5.8), mais le ménage n'a pas d'équivalent : son changement de secteur passe uniquement par `PATCH /api/household/location` (re-détection automatique). |
 | **Géocodage inverse / adresse** | *Absent*. `address_note` est une saisie libre ; aucune conversion coordonnées → adresse. |
 | **Itinéraire routier** | *Absent*. Les distances de la tournée sont orthodromiques (Haversine, à vol d'oiseau), pas des distances routières. |
 | **Historique d'activité côté ménage/éboueur** | *Absent*. `audit-logs` est réservé au `super_admin`. |
@@ -4178,10 +4228,10 @@ Comptes seedés initiaux :
 |---|---|---|
 | Auth | 5 | `/api/auth/register/login/logout/me/change-password` |
 | Ménage | 6 | `/api/household/reports` (+ `{id}` × 2), `status`, `location` |
-| Éboueur | 7 | `/api/collector/reports` (+ `{id}/collect`), `route`, `location`, `sector-change-requests` (+ `{id}` × 2), `map` |
+| Éboueur | 8 | `/api/collector/reports` (+ `{id}/collect`), `route`, `location`, `sector-change-requests` (+ `{id}` × 2), `sectors`, `map` |
 | Admin | 22 | `stats`, `reports`, `households` (+ `{id}` × 2), `map`, `users` (+ `{id}` × 5), `sectors` (+ `{id}` × 3), `sector-change-requests` (+ `{id}` × 2), `audit-logs` |
 | Commun | 3 | `/api/sector`, `device-tokens` (+ `{token}`) |
-| **Total** | **43** | — |
+| **Total** | **44** | — |
 
 Toutes les routes de `routes/api.php` sont couvertes.
 
@@ -4192,7 +4242,7 @@ par curl lors de cette session) :
 
 | Endpoint / scénario | Raison |
 |---|---|
-| **429 register** (`throttle:10,1` per IP) | Testé : oui, capture `err-14-register-throttle-11` → `{"message":"Too Many Attempts."}` *(sans `code`)* |
+| **429 register** (`throttle:register`, 10/min par IP) | Testé : oui, capture `cs-04-register-429` → `{"message":"Trop de tentatives. Réessayez dans une minute.","code":"too_many_attempts"}` avec `Retry-After` (harmonisé avec login). |
 | **422 « Aucun secteur associé à votre compte »** sur `collector/reports`, `collector/route` | Aucun éboueur sans secteur dans les données test (aucun moyen d'en créer via l'API admin avec ce rôle) |
 | **422 « Votre position n'est pas encore enregistrée dans un secteur »** | Le ménage seedé a toujours une position; on ne teste qu'avec une position valide |
 | **500 error body** | Aucune erreur serveur déclenchée volontairement |
@@ -4216,7 +4266,7 @@ préalablement identifiés ont finalement été couverts. Seules les trois ligne
 | 7 | **`must_change_password` absente de `register`** — contrairement à `login`. La racine contient toujours `must_change_password`; seul `register` omet cette clé. | La valeur implicite est `false` (création avec mot de passe définitif). Documenter ce cas. |
 | 8 | **`DELETE /api/device-tokens/{token}` renvoie 200** même quand le jeton n'existait plus (404 avec message friendly + `data:null`). Ce n'est pas une vraie erreur HTTP — c'est intentionnel (« jeton introuvable » ok). | L'app ne doit pas considérer ce résultat comme une erreur. |
 | 9 | **`GET /api/admin/map?sector_id=abc`** : pas de validation sur le query param `sector_id` dans MapController. La valeur est castée `(int)` → `0`, filtre vide → liste vide. Contrairement aux autres endpoints admin où `exists:sectors,id` lève un 422. | Envoyer un paramètre invalide retourne `[]`, pas d'erreur. Vérifier côté app que le secteur sélectionné existe avant d'envoyer. |
-| 10 | **`429 register` vs `429 login`** : corps différents. Login → `"too_many_attempts"` (FR, `code: "too_many_attempts"`); Register → `"Too Many Attempts."` (EN, sans `code`). Le limiteur de registre n'utilise pas de callback personnalisé. | Deux formes de `429` à gérer côté client. |
+| 10 | ~~**`429 register` vs `429 login`** : corps différents~~ **Corrigé** : le limiteur `register` utilise désormais le même format que `login` (`code: "too_many_attempts"`, message FR, `Retry-After` conservé — capture `cs-04-register-429`). Un seul format de `429` à gérer côté client. |
 | 11 | **Le ménage peut changer de secteur seul** (`PATCH /api/household/location`) : l'ancien `sector_admin` voit soudain disparaître ce ménage de ses listes (`households`, `map`, `stats`, `reports`), sans notification. | Prévoir côté admin une alerte sur les ménages « perdus » de secteur. |
 
 #### Différence importante : corps d'erreur selon `APP_DEBUG`

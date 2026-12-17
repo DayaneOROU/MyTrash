@@ -1,1 +1,0 @@
-{"message":"Compte cr\u00e9\u00e9.","data":{"user":{"id":8,"name":"Compte Desactive","email":"desactive@example.test","phone":null,"role":"collector","sector":{"id":1,"name":"Secteur Centre","code":"CTR-01"},"is_active":true,"must_change_password":true,"created_by":"Super Admin","last_login_at":null,"created_at":"2026-12-17T21:59:27+01:00"},"temporary_password":"eo5buUG0fRXO"}}

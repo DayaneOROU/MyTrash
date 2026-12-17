@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
  | connexion (API mobile), déconnexion, profil et changement de mot de passe.
  */
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -61,6 +61,9 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
 
         // Position en direct (cache 10 minutes, pas de colonne dédiée).
         Route::post('location', [Collector\ReportController::class, 'updateLocation'])->name('location.store');
+
+        // Secteurs disponibles pour une demande de changement (hors le sien).
+        Route::get('sectors', [Collector\SectorController::class, 'index'])->name('sectors.index');
 
         // Demandes de changement de secteur.
         Route::get('sector-change-requests', [Collector\SectorChangeRequestController::class, 'index'])

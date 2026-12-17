@@ -1,3 +1,0 @@
-{
-    "message": "The DELETE method is not supported for route api/auth/me. Supported methods: GET, HEAD."
-}

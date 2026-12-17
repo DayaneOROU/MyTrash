@@ -1,1 +1,0 @@
-{"message":"Secteur cr\u00e9\u00e9.","data":{"id":3,"name":"Secteur Est","code":"EST-01","description":"Zone industrielle","boundary":{"type":"Polygon","coordinates":[[[2.4,6.36],[2.42,6.36],[2.42,6.38],[2.4,6.38],[2.4,6.36]]]},"users_count":0,"reports_count":0,"created_at":"2026-12-17T21:58:29+01:00"}}

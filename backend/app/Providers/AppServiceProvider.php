@@ -28,5 +28,15 @@ class AppServiceProvider extends ServiceProvider
                 ], 429, $headers)
             );
         });
+
+        // Limite d'inscription par IP, même format de 429 que la connexion.
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(10)->by('register|'.$request->ip())->response(
+                fn (Request $request, array $headers) => response()->json([
+                    'message' => 'Trop de tentatives. Réessayez dans une minute.',
+                    'code' => 'too_many_attempts',
+                ], 429, $headers)
+            );
+        });
     }
 }
