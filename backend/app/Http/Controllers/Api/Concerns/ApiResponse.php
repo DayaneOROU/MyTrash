@@ -21,6 +21,18 @@ trait ApiResponse
         return $this->ok($message, $data, 201);
     }
 
+    /** Erreur de règle métier (409) ou de validation applicative (422). */
+    protected function invalid(string $message, array $errors = [], int $status = 409): JsonResponse
+    {
+        $payload = ['message' => $message];
+
+        if ($errors !== []) {
+            $payload['errors'] = $errors;
+        }
+
+        return response()->json($payload, $status);
+    }
+
     protected function paginated(string $message, LengthAwarePaginator $paginator, ?callable $transformer = null): JsonResponse
     {
         // Transformation optionnelle de chaque élément avant sérialisation.

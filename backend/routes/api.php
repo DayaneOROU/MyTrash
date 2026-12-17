@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Household;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,7 +32,18 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(function () {
     // --- Ménage -------------------------------------------------------------
     Route::prefix('household')->middleware('role:household')->name('household.')->group(function () {
-        // cf. phase 2
+        Route::post('reports', [Household\ReportController::class, 'store'])->name('reports.store');
+        Route::get('reports', [Household\ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/{report}', [Household\ReportController::class, 'show'])
+            ->whereNumber('report')->name('reports.show');
+        Route::patch('reports/{report}/cancel', [Household\ReportController::class, 'cancel'])
+            ->whereNumber('report')->name('reports.cancel');
+
+        // État de l'écran d'accueil : signalement en attente ou null.
+        Route::get('status', [Household\ReportController::class, 'status'])->name('status');
+
+        // Position du ménage (re-détecte le secteur via SectorLocator).
+        Route::patch('location', [Household\LocationController::class, 'update'])->name('location.update');
     });
 
     // --- Éboueur ------------------------------------------------------------
