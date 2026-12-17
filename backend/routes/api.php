@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Collector;
 use App\Http\Controllers\Api\Household;
@@ -72,7 +73,50 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
 
     // --- Administration -----------------------------------------------------
     Route::prefix('admin')->middleware('role:super_admin,sector_admin')->name('admin.')->group(function () {
-        // cf. phase 4 (routes communes + sous-groupe role:super_admin)
+        // Tableau de bord et lecture (cloisonnés par secteur dans les contrôleurs).
+        Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
+        Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('households', [Admin\HouseholdController::class, 'index'])->name('households.index');
+        Route::get('households/{household}', [Admin\HouseholdController::class, 'show'])
+            ->whereNumber('household')->name('households.show');
+        Route::get('map', [MapController::class, 'index'])->name('map');
+
+        // Comptes : le sector_admin est limité aux éboueurs de son secteur.
+        Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
+        Route::post('users', [Admin\UserController::class, 'store'])->name('users.store');
+        Route::get('users/{user}', [Admin\UserController::class, 'show'])->whereNumber('user')->name('users.show');
+        Route::put('users/{user}', [Admin\UserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::patch('users/{user}/activate', [Admin\UserController::class, 'activate'])
+            ->whereNumber('user')->name('users.activate');
+        Route::patch('users/{user}/deactivate', [Admin\UserController::class, 'deactivate'])
+            ->whereNumber('user')->name('users.deactivate');
+        Route::delete('users/{user}', [Admin\UserController::class, 'destroy'])
+            ->whereNumber('user')->name('users.destroy');
+        Route::post('users/{user}/reset-password', [Admin\UserController::class, 'resetPassword'])
+            ->whereNumber('user')->name('users.reset-password');
+
+        // Secteurs : lecture pour les deux rôles, écriture réservée au super_admin.
+        Route::get('sectors', [Admin\SectorController::class, 'index'])->name('sectors.index');
+        Route::get('sectors/{sector}', [Admin\SectorController::class, 'show'])
+            ->whereNumber('sector')->name('sectors.show');
+
+        // Sous-groupe réservé au super_admin.
+        Route::middleware('role:super_admin')->group(function () {
+            Route::post('sectors', [Admin\SectorController::class, 'store'])->name('sectors.store');
+            Route::put('sectors/{sector}', [Admin\SectorController::class, 'update'])
+                ->whereNumber('sector')->name('sectors.update');
+            Route::delete('sectors/{sector}', [Admin\SectorController::class, 'destroy'])
+                ->whereNumber('sector')->name('sectors.destroy');
+
+            Route::get('sector-change-requests', [Admin\SectorChangeRequestController::class, 'index'])
+                ->name('sector-change-requests.index');
+            Route::patch('sector-change-requests/{sectorChangeRequest}/approve', [Admin\SectorChangeRequestController::class, 'approve'])
+                ->whereNumber('sectorChangeRequest')->name('sector-change-requests.approve');
+            Route::patch('sector-change-requests/{sectorChangeRequest}/reject', [Admin\SectorChangeRequestController::class, 'reject'])
+                ->whereNumber('sectorChangeRequest')->name('sector-change-requests.reject');
+
+            Route::get('audit-logs', [Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
+        });
     });
 
     // --- Jetons d'appareil (tous rôles) -------------------------------------
