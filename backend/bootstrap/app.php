@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
+
+        // Active le mode stateful de Sanctum pour l'authentification par session (panneau web)
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

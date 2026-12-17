@@ -6,7 +6,18 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/login');
 
 Route::middleware(['auth', 'active', 'password.changed', 'role:super_admin,sector_admin'])->group(function () {
-    Route::get('/dashboard', fn () => view('dashboard', ['user' => request()->user()]))->name('dashboard');
+    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+    Route::get('/admin/map', fn () => view('admin.placeholder', ['title' => 'Carte']))->name('admin.map');
+    Route::get('/admin/reports', fn () => view('admin.placeholder', ['title' => 'Signalements']))->name('admin.reports');
+    Route::get('/admin/households', fn () => view('admin.placeholder', ['title' => 'Ménages']))->name('admin.households');
+    Route::get('/admin/users', fn () => view('admin.placeholder', ['title' => 'Comptes']))->name('admin.users');
+
+    // Routes réservées au super_admin
+    Route::middleware('role:super_admin')->group(function () {
+        Route::get('/admin/sectors', fn () => view('admin.placeholder', ['title' => 'Secteurs']))->name('admin.sectors');
+        Route::get('/admin/sector-change-requests', fn () => view('admin.placeholder', ['title' => 'Demandes de secteur']))->name('admin.sector-change-requests');
+        Route::get('/admin/audit-logs', fn () => view('admin.placeholder', ['title' => 'Journal d\'audit']))->name('admin.audit-logs');
+    });
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
