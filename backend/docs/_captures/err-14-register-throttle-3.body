@@ -1,0 +1,1 @@
+{"message":"Le nom est obligatoire. (and 4 more errors)","errors":{"name":["Le nom est obligatoire."],"email":["L'adresse e-mail est obligatoire."],"password":["Le mot de passe est obligatoire."],"latitude":["La latitude est obligatoire."],"longitude":["La longitude est obligatoire."]}}

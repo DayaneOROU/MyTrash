@@ -1,0 +1,1 @@
+{"user":{"id":4,"name":"M\u00e9nage Test 1","email":"menage1@example.test","phone":null,"role":"household","sector":{"id":1,"name":"Secteur Centre","code":"CTR-01"},"latitude":6.3703,"longitude":2.3912,"address_note":null,"is_active":true,"must_change_password":false,"last_login_at":"2026-12-17T21:56:34+01:00"}}

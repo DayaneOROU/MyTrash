@@ -1,0 +1,1 @@
+{"message":"La latitude doit \u00eatre comprise entre -90 et 90. (and 1 more error)","errors":{"latitude":["La latitude doit \u00eatre comprise entre -90 et 90."],"longitude":["La longitude doit \u00eatre comprise entre -180 et 180."]}}

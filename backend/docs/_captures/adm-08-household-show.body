@@ -1,0 +1,1 @@
+{"message":"M\u00e9nage.","data":{"id":4,"name":"M\u00e9nage Test 1","email":"menage1@example.test","phone":null,"address_note":null,"latitude":6.385,"longitude":2.395,"is_active":true,"sector":{"id":2,"name":"Secteur Nord","code":"NRD-01"},"pending_reports_count":0,"created_at":"2026-12-17T21:56:23+01:00","reports_count":2,"last_login_at":"2026-12-17T21:56:34+01:00"}}
