@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Collector;
+use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\Household;
 use App\Http\Controllers\Api\MapController;
 use Illuminate\Support\Facades\Route;
@@ -120,5 +121,7 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
     });
 
     // --- Jetons d'appareil (tous rôles) -------------------------------------
-    // cf. phase 5
+    Route::post('device-tokens', [DeviceTokenController::class, 'store'])->name('device-tokens.store');
+    Route::delete('device-tokens/{token}', [DeviceTokenController::class, 'destroy'])
+        ->where('token', '.*')->name('device-tokens.destroy');
 });
