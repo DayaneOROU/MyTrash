@@ -86,7 +86,7 @@ class UserController extends Controller
             }
 
             $data['sector_id'] = $actor->sector_id;
-        } elseif ($data['sector_id'] === null) {
+        } elseif (($data['sector_id'] ?? null) === null) {
             // Le super_admin doit préciser le secteur pour ces deux rôles.
             return $this->invalid('Le secteur est obligatoire pour ce rôle.', [
                 'sector_id' => ['Le secteur est obligatoire pour ce rôle.'],
@@ -107,6 +107,9 @@ class UserController extends Controller
             'created_by' => $actor->id,
         ]);
 
+        // Relecture : is_active est un défaut SQL absent de l'instance créée.
+        $user->refresh();
+
         $this->auditLogger->log('user.created', $actor, User::class, $user->id, null, [
             'email' => $user->email,
             'role' => $data['role'],
@@ -123,6 +126,10 @@ class UserController extends Controller
     public function show(Request $request, int $user): JsonResponse
     {
         $model = $this->findScopedUser($request, $user);
+
+        if ($denied = $this->denyUnlessManageable($request, $model)) {
+            return $denied;
+        }
 
         return $this->ok('Compte.', $this->serialize($model));
     }
@@ -264,14 +271,12 @@ class UserController extends Controller
     }
 
     /**
-     * Récupère un compte visible par l'administrateur (404 hors périmètre).
+     * Récupère un compte (404 s'il n'existe pas) ; le cloisonnement est
+     * appliqué juste après par denyUnlessManageable() pour renvoyer un 403 explicite.
      */
     private function findScopedUser(Request $request, int $userId): User
     {
-        $sectorId = $this->actingSectorId($request);
-
         return User::with(['role:id,name,label', 'sector:id,name,code', 'creator:id,name'])
-            ->when($sectorId !== null, fn ($query) => $query->where('sector_id', $sectorId))
             ->findOrFail($userId);
     }
 
