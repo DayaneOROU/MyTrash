@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Collector;
 use App\Http\Controllers\Api\Household;
+use App\Http\Controllers\Api\MapController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,7 +50,24 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
 
     // --- Éboueur ------------------------------------------------------------
     Route::prefix('collector')->middleware('role:collector')->name('collector.')->group(function () {
-        // cf. phase 3
+        Route::get('reports', [Collector\ReportController::class, 'index'])->name('reports.index');
+        Route::post('reports/{report}/collect', [Collector\ReportController::class, 'collect'])
+            ->whereNumber('report')->name('reports.collect');
+
+        // Tournée « plus proche voisin enchaîné ».
+        Route::get('route', [Collector\RouteController::class, 'index'])->name('route.index');
+
+        // Position en direct (cache 10 minutes, pas de colonne dédiée).
+        Route::post('location', [Collector\ReportController::class, 'updateLocation'])->name('location.store');
+
+        // Demandes de changement de secteur.
+        Route::get('sector-change-requests', [Collector\SectorChangeRequestController::class, 'index'])
+            ->name('sector-change-requests.index');
+        Route::post('sector-change-requests', [Collector\SectorChangeRequestController::class, 'store'])
+            ->name('sector-change-requests.store');
+
+        // Carte des ménages du secteur.
+        Route::get('map', [MapController::class, 'index'])->name('map');
     });
 
     // --- Administration -----------------------------------------------------
