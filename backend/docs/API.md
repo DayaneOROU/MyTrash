@@ -26,6 +26,7 @@
 - [5. Endpoints Éboueur (`collector`)](#5-endpoints-éboueur-collector)
 - [6. Endpoints Admin (`admin`)](#6-endpoints-admin-admin)
 - [7. Endpoints communs (tous rôles)](#7-endpoints-communs-tous-rôles)
+  - [7.0 `GET /api/sector` — secteur de l'utilisateur connecté](#70-get-apisector--secteur-de-lutilisateur-connecté)
 - [8. Référentiels (enums et valeurs exactes)](#8-référentiels-enums-et-valeurs-exactes)
 - [9. Modèles de données (pour les classes Dart)](#9-modèles-de-données-pour-les-classes-dart)
 - [10. Particularités à connaître côté mobile](#10-particularités-à-connaître-côté-mobile)
@@ -3356,12 +3357,170 @@ tant que `must_change_password = true`).
 
 | Méthode | URL | Rôles |
 |---|---|---|
+| GET | `/api/sector` | tous |
 | POST | `/api/device-tokens` | tous |
 | DELETE | `/api/device-tokens/{token}` | tous |
 | GET | `/api/collector/map` | collector |
 | GET | `/api/admin/map` | sector_admin, super_admin |
 
 (Les deux routes `map` sont documentées au §5.7 et §6.5 : même contrôleur, même format.)
+
+### 7.0 `GET /api/sector` — secteur de l'utilisateur connecté
+
+Aucun paramètre requis. Le serveur renvoie automatiquement le secteur lié à l'utilisateur
+authentifié.
+
+```bash
+curl -X GET http://127.0.0.1:8000/api/sector \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**Ménage** — `HTTP 200`, le secteur avec boundary GeoJSON normalisé :
+
+```
+{
+    "message": "Secteur.",
+    "data": {
+        "id": 1,
+        "name": "Secteur Centre",
+        "code": "CTR-01",
+        "boundary": {
+            "type": "Polygon",
+            "coordinates": [
+                [
+                    [
+                        2.38,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.36
+                    ]
+                ]
+            ]
+        }
+    }
+}
+```
+
+
+**Éboueur** — même structure que le ménage (`HTTP 200`) :
+
+```
+{
+    "message": "Secteur.",
+    "data": {
+        "id": 1,
+        "name": "Secteur Centre",
+        "code": "CTR-01",
+        "boundary": {
+            "type": "Polygon",
+            "coordinates": [
+                [
+                    [
+                        2.38,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.36
+                    ]
+                ]
+            ]
+        }
+    }
+}
+```
+
+
+**Admin de secteur** — même structure (`HTTP 200`) :
+
+```
+{
+    "message": "Secteur.",
+    "data": {
+        "id": 1,
+        "name": "Secteur Centre",
+        "code": "CTR-01",
+        "boundary": {
+            "type": "Polygon",
+            "coordinates": [
+                [
+                    [
+                        2.38,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.36
+                    ],
+                    [
+                        2.4,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.38
+                    ],
+                    [
+                        2.38,
+                        6.36
+                    ]
+                ]
+            ]
+        }
+    }
+}
+```
+
+
+**Super admin** — `HTTP 200`, data = null car le super admin n'a pas de secteur associé :
+
+```
+{
+    "message": "Aucun secteur associé à ce compte.",
+    "data": null
+}
+```
+
+
+| Champ | Type | Description |
+|---|---|---|
+| `data.id` | int \| null | identifiant du secteur (`null` si aucun) |
+| `data.name` | string \| null | nom lisible (ex. « Secteur Centre ») |
+| `data.code` | string \| null | code court (ex. « CTR-01 ») |
+| `data.boundary` | object \| null | GeoJSON Polygon `coordinates` ou `null` |
+| `data.boundary.type` | string \| null | toujours `"Polygon"` quand présent |
+| `data.boundary.coordinates` | array \| null | tableau d'anneaux `[ [lng, lat], … ]` (fermé) |
+
+Si `boundary` est `null` sur un secteur (secteur créé sans périmètre), les 3 champs `id`, `name`,
+`code` sont bien présents mais `boundary` vaut `null`. Les utilisateurs seedés ont toujours un
+périmètre non null.
 
 ### 7.1 `POST /api/device-tokens` — enregistrer un jeton d'appareil
 
@@ -4021,8 +4180,8 @@ Comptes seedés initiaux :
 | Ménage | 6 | `/api/household/reports` (+ `{id}` × 2), `status`, `location` |
 | Éboueur | 7 | `/api/collector/reports` (+ `{id}/collect`), `route`, `location`, `sector-change-requests` (+ `{id}` × 2), `map` |
 | Admin | 22 | `stats`, `reports`, `households` (+ `{id}` × 2), `map`, `users` (+ `{id}` × 5), `sectors` (+ `{id}` × 3), `sector-change-requests` (+ `{id}` × 2), `audit-logs` |
-| Commun | 2 | `device-tokens` (+ `{token}`) |
-| **Total** | **42** | — |
+| Commun | 3 | `/api/sector`, `device-tokens` (+ `{token}`) |
+| **Total** | **43** | — |
 
 Toutes les routes de `routes/api.php` sont couvertes.
 

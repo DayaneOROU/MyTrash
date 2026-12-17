@@ -120,6 +120,11 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
         });
     });
 
+    // --- Commun -------------------------------------------------------------
+
+    // Secteur de l'utilisateur connecté (pas besoin de rôle).
+    Route::get('sector', [Admin\SectorController::class, 'mine'])->name('sector.mine');
+
     // --- Jetons d'appareil (tous rôles) -------------------------------------
     Route::post('device-tokens', [DeviceTokenController::class, 'store'])->name('device-tokens.store');
     Route::delete('device-tokens/{token}', [DeviceTokenController::class, 'destroy'])

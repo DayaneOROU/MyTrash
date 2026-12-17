@@ -35,6 +35,30 @@ class SectorController extends Controller
         return $this->paginated('Secteurs.', $sectors, fn (Sector $sector) => $this->serialize($sector));
     }
 
+    /**
+     * Secteur de l'utilisateur connecté.
+     * Super_admin sans secteur → 200 avec data = null et message spécifique.
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        $sector = $request->user()->sector;
+
+        if ($sector === null) {
+            return $this->ok('Aucun secteur associé à ce compte.', null);
+        }
+
+        // On ne renvoie que les 4 champs demandés.
+        return $this->ok('Secteur.', [
+            'id' => $sector->id,
+            'name' => $sector->name,
+            'code' => $sector->code,
+            'boundary' => $sector->boundary,
+        ]);
+    }
+
+    /**
+     * Le super_admin voit tous les secteurs, le sector_admin uniquement le sien.
+     */
     public function show(Request $request, int $sector): JsonResponse
     {
         $sectorId = $this->actingSectorId($request);
