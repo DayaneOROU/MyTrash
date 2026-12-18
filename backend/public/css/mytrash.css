@@ -375,6 +375,85 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+ * Page Carte (Leaflet) — /admin/map
+ * -------------------------------------------------------------------------- */
+
+/* Conteneur de la carte : hauteur fixe ; z-index 0 pour que la carte reste
+   sous les menus et les toasts Tabler */
+.admin-map {
+    width: 100%;
+    height: 560px;
+    border-radius: 12px;
+    border: 1px solid var(--mytrash-border);
+    z-index: 0;
+}
+
+.leaflet-container {
+    font-family: inherit;
+}
+
+/* Légende rouge / vert sous la carte */
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.map-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--mytrash-text);
+}
+
+/* Pastilles de légende : mêmes teintes que les marqueurs de admin-map.js */
+.map-legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.map-legend-dot.is-red {
+    background-color: #DC2626;
+}
+
+.map-legend-dot.is-green {
+    background-color: #22C55E;
+}
+
+/* Contenu de la popup d'un ménage */
+.household-popup {
+    min-width: 160px;
+    line-height: 1.4;
+}
+
+.household-popup-name {
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.household-popup-sector {
+    color: #6B7A6D;
+    font-size: 0.85rem;
+}
+
+.household-popup-status {
+    margin-top: 0.25rem;
+    font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+    .admin-map {
+        height: 420px;
+    }
+}
+
+/* --------------------------------------------------------------------------
  * Squelette de chargement
  * -------------------------------------------------------------------------- */
 .skeleton-loading {

@@ -76,7 +76,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.map') ? 'active' : '' }}" href="{{ route('admin.map') }}" @if(request()->routeIs('admin.map')) aria-current="page" @endif>
+                            <a class="nav-link {{ request()->routeIs('admin.map.page') ? 'active' : '' }}" href="{{ route('admin.map.page') }}" @if(request()->routeIs('admin.map.page')) aria-current="page" @endif>
                                 <span class="nav-link-icon">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />

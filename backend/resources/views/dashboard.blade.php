@@ -119,7 +119,7 @@
                 <div class="card-header">
                     <h3 class="card-title">Carte du secteur</h3>
                     <div class="card-actions">
-                        <a href="{{ route('admin.map') }}" class="link-primary">Agrandir</a>
+                        <a href="{{ route('admin.map.page') }}" class="link-primary">Agrandir</a>
                     </div>
                 </div>
                 <div class="card-body map-placeholder">
