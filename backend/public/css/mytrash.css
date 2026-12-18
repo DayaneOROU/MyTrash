@@ -1,0 +1,413 @@
+/*
+ * Thème MyTrash — surcharges de Tabler v1.8.4
+ * Chargé APRÈS vendor/tabler/css/tabler.min.css.
+ * Aucun fichier de public/vendor/tabler/ n'est modifié.
+ */
+
+:root {
+    /* Palette MyTrash (vert foncé, vert clair, fond vert très pâle) */
+    --mytrash-green: #1B5E20;
+    --mytrash-green-dark: #144718;
+    --mytrash-green-light: #D7F2DB;
+    --mytrash-green-pale: #F2F8F3;
+    --mytrash-border: #DFEEE1;
+    --mytrash-text: #14351A;
+
+    /* Surcharge des variables Tabler utilisées par les liens, boutons et fonds */
+    --tblr-primary: #1B5E20;
+    --tblr-primary-rgb: 27, 94, 32;
+    --tblr-body-bg: #F2F8F3;
+    --tblr-border-color: #DFEEE1;
+    --tblr-border-radius: 12px;
+}
+
+/* Fond général de la page : vert très pâle */
+body {
+    background-color: var(--mytrash-green-pale);
+    color: var(--mytrash-text);
+}
+
+/* Cartes : coins arrondis et ombre légère */
+.card {
+    border: 1px solid var(--mytrash-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(27, 94, 32, 0.06);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--mytrash-border);
+    background: transparent;
+}
+
+.card-title {
+    color: var(--mytrash-text);
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+ * Sidebar
+ * Cause du bug initial : .navbar-dark ne met que le texte en blanc (Tabler 1.8),
+ * le fond reste blanc. On applique donc nous-mêmes le fond vert foncé.
+ * -------------------------------------------------------------------------- */
+.navbar-vertical.navbar-expand-lg {
+    background-color: var(--mytrash-green) !important;
+    color: #ffffff;
+    /* Variables de couleur du navbar Tabler, réécrites pour un fond foncé */
+    --tblr-navbar-color: rgba(255, 255, 255, 0.85);
+    --tblr-navbar-hover-color: #ffffff;
+    --tblr-navbar-active-color: #ffffff;
+    --tblr-navbar-brand-color: #ffffff;
+    --tblr-navbar-brand-hover-color: #ffffff;
+}
+
+/* Logo + nom « MyTrash » en haut de la sidebar */
+.navbar-vertical .navbar-brand,
+.navbar-vertical .navbar-brand a,
+.navbar-vertical .brand-link {
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+}
+
+.navbar-vertical .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 0.25rem;
+}
+
+.navbar-vertical .brand-link svg {
+    width: 26px;
+    height: 26px;
+    color: #ffffff;
+}
+
+/* Liste du menu */
+.navbar-vertical .navbar-nav {
+    gap: 0.25rem;
+}
+
+/* Items du menu : texte clair, coins arrondis */
+.navbar-vertical .navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.1rem 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.86) !important;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Survol d'un item */
+.navbar-vertical .navbar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff !important;
+}
+
+/* Item actif : pastille arrondie vert clair, texte vert foncé */
+.navbar-vertical .navbar-nav .nav-link.active {
+    background-color: var(--mytrash-green-light);
+    color: #123D19 !important;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Icônes du menu : taille fixe et bien visibles */
+.navbar-vertical .nav-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    opacity: 1;
+}
+
+.navbar-vertical .nav-link-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+}
+
+.navbar-vertical .nav-link-title {
+    font-size: 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Barre du haut (titre de page, cloche, avatar, actions)
+ * -------------------------------------------------------------------------- */
+.mt-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 1.25rem;
+    margin-bottom: 1.25rem;
+    background-color: #ffffff;
+    border: 1px solid var(--mytrash-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(27, 94, 32, 0.05);
+}
+
+/* Titre de la page à gauche */
+.mt-topbar .page-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--mytrash-text);
+    line-height: 1.2;
+}
+
+.mt-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* Cloche de notifications : cercle vert pâle */
+.notif-btn {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mytrash-green-pale);
+    border: 1px solid var(--mytrash-border);
+    color: var(--mytrash-green);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.notif-btn:hover {
+    background-color: #E3F2E4;
+    color: var(--mytrash-green);
+}
+
+.notif-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Badge numérique (masqué par la classe d-none quand le nombre vaut 0) */
+.notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: #E53935;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+
+/* Avatar à initiales */
+.avatar-initials {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mytrash-green);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.mt-user {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.mt-user-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--mytrash-text);
+    line-height: 1.2;
+}
+
+.mt-user-meta {
+    font-size: 0.78rem;
+    color: #6B7A6D;
+    line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+ * Cartes de statistiques du tableau de bord
+ * -------------------------------------------------------------------------- */
+.stat-label {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    color: #6B7A6D;
+}
+
+.stat-value {
+    margin-top: 0.35rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--mytrash-text);
+    min-height: 2.7rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Pastille d'icône colorée à droite de la carte */
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Déclinaisons de couleur des pastilles */
+.stat-icon.is-green {
+    background-color: #E6F4EA;
+    color: #1B7F3B;
+}
+
+.stat-icon.is-blue {
+    background-color: #E8F1FB;
+    color: #265D9E;
+}
+
+.stat-icon.is-orange {
+    background-color: #FFF3E0;
+    color: #B25E00;
+}
+
+.stat-icon.is-red {
+    background-color: #FDECEC;
+    color: #D94848;
+}
+
+/* --------------------------------------------------------------------------
+ * Badges de statut (statuts exacts de l'API : pending / collected / cancelled)
+ * -------------------------------------------------------------------------- */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-pending {
+    background-color: #FFF3E0;
+    color: #B25E00;
+}
+
+.badge-collected {
+    background-color: #E6F4EA;
+    color: #1B7F3B;
+}
+
+.badge-cancelled {
+    background-color: #EEF0F2;
+    color: #5B6570;
+}
+
+/* --------------------------------------------------------------------------
+ * Tableaux
+ * -------------------------------------------------------------------------- */
+.table thead th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6B7A6D;
+    border-bottom-color: var(--mytrash-border);
+}
+
+.table td {
+    border-bottom-color: #EDF5EE;
+    color: var(--mytrash-text);
+}
+
+/* --------------------------------------------------------------------------
+ * Emplacement de la carte du secteur
+ * -------------------------------------------------------------------------- */
+.map-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.35rem;
+    min-height: 210px;
+    color: #6B7A6D;
+    background-color: #F8FBF8;
+    border-radius: 0 0 16px 16px;
+}
+
+.map-placeholder svg {
+    width: 40px;
+    height: 40px;
+    color: var(--mytrash-green);
+    margin-bottom: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Squelette de chargement
+ * -------------------------------------------------------------------------- */
+.skeleton-loading {
+    background: linear-gradient(90deg, #E4EFE6 25%, #F3F9F4 50%, #E4EFE6 75%);
+    background-size: 200% 100%;
+    animation: mytrash-skeleton 1.5s infinite;
+    border-radius: 6px;
+}
+
+@keyframes mytrash-skeleton {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Boutons : arrondis cohérents avec le thème */
+.btn {
+    border-radius: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * Petits écrans : la sidebar reste lisible et la barre du haut se replie
+ * -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .mt-topbar {
+        padding: 0.75rem 1rem;
+    }
+
+    .mt-topbar .page-title {
+        font-size: 1.2rem;
+    }
+}

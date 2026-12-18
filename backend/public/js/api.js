@@ -236,3 +236,67 @@ function renderPagination(meta, container, onPage) {
         });
     });
 }
+
+/**
+ * Échappe une chaîne pour une insertion sûre dans du HTML.
+ * @param {*} value - Valeur à échapper
+ * @returns {string} Texte échappé (&, <, >, ", ')
+ */
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
+ * Met à jour le badge numérique de la cloche de notifications.
+ * Le badge affiche pending_reports et reste masqué (classe d-none) quand il vaut 0.
+ * @param {number} count - Nombre de signalements en attente
+ */
+function updateNotifBadge(count) {
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+    const n = Number(count) || 0;
+    badge.textContent = String(n);
+    badge.classList.toggle('d-none', n <= 0);
+}
+
+// Promesse partagée pour GET /api/admin/stats : garantit UN SEUL appel par page
+let adminStatsPromise = null;
+
+/**
+ * Récupère les statistiques admin via la promesse partagée et met à jour la cloche.
+ * Le dashboard et le layout appellent la même fonction : une seule requête HTTP part.
+ * @param {boolean} force - true pour relancer l'appel (bouton Actualiser)
+ * @returns {Promise<object|undefined>} Réponse de l'API
+ */
+function fetchAdminStats(force = false) {
+    // Le bouton Actualiser annule la promesse en cache pour forcer un nouvel appel
+    if (force) {
+        adminStatsPromise = null;
+    }
+
+    if (!adminStatsPromise) {
+        adminStatsPromise = apiFetch('/api/admin/stats')
+            .then((response) => {
+                if (response && response.data) {
+                    // Met à jour le badge de la cloche à chaque succès
+                    updateNotifBadge(response.data.pending_reports);
+                } else {
+                    // Réponse vide (erreur déjà gérée par apiFetch) : ne pas garder en cache
+                    adminStatsPromise = null;
+                }
+                return response;
+            })
+            .catch((error) => {
+                // En cas d'erreur réseau, permettre une nouvelle tentative
+                adminStatsPromise = null;
+                throw error;
+            });
+    }
+
+    return adminStatsPromise;
+}
