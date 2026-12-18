@@ -10,7 +10,9 @@ Route::middleware(['auth', 'active', 'password.changed', 'role:super_admin,secto
     Route::get('/admin/map', fn () => view('admin.placeholder', ['title' => 'Carte']))->name('admin.map');
     Route::get('/admin/reports', fn () => view('admin.placeholder', ['title' => 'Signalements']))->name('admin.reports');
     Route::get('/admin/households', fn () => view('admin.placeholder', ['title' => 'Ménages']))->name('admin.households');
-    Route::get('/admin/users', fn () => view('admin.placeholder', ['title' => 'Comptes']))->name('admin.users');
+    Route::get('/admin/users', fn () => view('admin.users', [
+        'title' => auth()->user()->role?->name === 'sector_admin' ? 'Éboueurs' : 'Comptes',
+    ]))->name('admin.users');
 
     // Routes réservées au super_admin
     Route::middleware('role:super_admin')->group(function () {

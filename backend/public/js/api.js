@@ -56,7 +56,8 @@ async function apiFetch(url, options = {}) {
         defaultOptions.headers['X-XSRF-TOKEN'] = xsrfToken;
     }
 
-    const finalOptions = { ...defaultOptions, ...options };
+    // Fusionne les options sans écraser les en-têtes par défaut (Accept, CSRF...)
+    const finalOptions = { ...defaultOptions, ...options, headers: defaultOptions.headers };
 
     try {
         const response = await fetch(url, finalOptions);
@@ -143,7 +144,7 @@ function toast(message, type = 'info') {
     container.appendChild(toastEl);
 
     // Initialise et affiche le toast avec l'API Bootstrap de Tabler
-    const bsToast = new bootstrap.Toast(toastEl, { delay: 5000 });
+    const bsToast = new tabler.Toast(toastEl, { delay: 5000 });
     bsToast.show();
 
     // Supprime l'élément après masquage
@@ -299,4 +300,150 @@ function fetchAdminStats(force = false) {
     }
 
     return adminStatsPromise;
+}
+
+/**
+ * Efface les erreurs de validation affichées dans un formulaire.
+ * @param {HTMLFormElement} form - Le formulaire concerné
+ */
+function clearFormErrors(form) {
+    if (!form) return;
+    // Retire le style rouge des champs invalides
+    form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    // Vide et masque chaque bloc d'erreur [data-error-for]
+    form.querySelectorAll('[data-error-for]').forEach(el => {
+        el.textContent = '';
+        el.classList.add('d-none');
+    });
+}
+
+/**
+ * Affiche les erreurs 422 de l'API sous chaque champ du formulaire.
+ * Les messages sont insérés via textContent (jamais en HTML brut).
+ * @param {HTMLFormElement} form - Le formulaire concerné
+ * @param {object} errors - Objet {champ: [messages]} renvoyé par l'API
+ * @returns {boolean} true si au moins une erreur a été affichée
+ */
+function renderFormErrors(form, errors) {
+    if (!form) return false;
+    clearFormErrors(form);
+    if (!errors || typeof errors !== 'object') return false;
+
+    let displayed = false;
+    let firstInput = null;
+
+    Object.keys(errors).forEach(field => {
+        // Message(s) du champ, joints par un espace
+        const raw = errors[field];
+        const text = Array.isArray(raw) ? raw.join(' ') : String(raw ?? '');
+        if (!text) return;
+
+        // Bloc d'erreur associé au champ (comparaison sans sélecteur dynamique)
+        const boxes = form.querySelectorAll('[data-error-for]');
+        boxes.forEach(box => {
+            if (box.dataset.errorFor !== field) return;
+            box.textContent = text;
+            box.classList.remove('d-none');
+            displayed = true;
+        });
+
+        // Champ de formulaire associé (name=champ)
+        Array.from(form.elements).forEach(el => {
+            if (el.name !== field) return;
+            el.classList.add('is-invalid');
+            if (!firstInput) firstInput = el;
+        });
+    });
+
+    if (firstInput && typeof firstInput.focus === 'function') {
+        firstInput.focus();
+    }
+    return displayed;
+}
+
+/**
+ * Affiche une modale de confirmation Tabler et renvoie une promesse booléenne.
+ * Aucune confirmation native (window.confirm) n'est utilisée.
+ * @param {object} options - {title, message, confirmLabel, cancelLabel, variant}
+ * @returns {Promise<boolean>} true si l'utilisateur confirme, false sinon
+ */
+function confirmDialog(options = {}) {
+    const title = options.title || 'Confirmation';
+    const message = options.message || 'Confirmer cette action ?';
+    const confirmLabel = options.confirmLabel || 'Confirmer';
+    const cancelLabel = options.cancelLabel || 'Annuler';
+    // Variantes Bootstrap : danger, warning, primary, success...
+    const variant = options.variant || 'danger';
+
+    return new Promise(resolve => {
+        // Construction de la modale avec le DOM (texte échappé par textContent)
+        const modalEl = document.createElement('div');
+        modalEl.className = 'modal fade';
+        modalEl.tabIndex = -1;
+        modalEl.setAttribute('aria-hidden', 'true');
+
+        const dialog = document.createElement('div');
+        dialog.className = 'modal-dialog modal-dialog-centered';
+        const content = document.createElement('div');
+        content.className = 'modal-content';
+
+        const header = document.createElement('div');
+        header.className = 'modal-header';
+        const titleEl = document.createElement('h5');
+        titleEl.className = 'modal-title';
+        titleEl.textContent = title;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-close';
+        closeBtn.setAttribute('data-bs-dismiss', 'modal');
+        closeBtn.setAttribute('aria-label', 'Fermer');
+        header.appendChild(titleEl);
+        header.appendChild(closeBtn);
+
+        const body = document.createElement('div');
+        body.className = 'modal-body';
+        const p = document.createElement('p');
+        p.className = 'mb-0';
+        p.textContent = message;
+        body.appendChild(p);
+
+        const footer = document.createElement('div');
+        footer.className = 'modal-footer';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-outline-secondary';
+        cancelBtn.setAttribute('data-bs-dismiss', 'modal');
+        cancelBtn.textContent = cancelLabel;
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn btn-' + variant;
+        confirmBtn.textContent = confirmLabel;
+        footer.appendChild(cancelBtn);
+        footer.appendChild(confirmBtn);
+
+        content.appendChild(header);
+        content.appendChild(body);
+        content.appendChild(footer);
+        dialog.appendChild(content);
+        modalEl.appendChild(dialog);
+        document.body.appendChild(modalEl);
+
+        const modal = new tabler.Modal(modalEl);
+        let confirmed = false;
+
+        // Le bouton confirmer marque le choix puis ferme la modale
+        confirmBtn.addEventListener('click', () => {
+            confirmed = true;
+            modal.hide();
+        });
+
+        // À la fermeture (bouton, croix, Échap, clic extérieur) : résout et nettoie
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            modal.dispose();
+            modalEl.remove();
+            resolve(confirmed);
+        });
+
+        modal.show();
+    });
 }

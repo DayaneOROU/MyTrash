@@ -400,6 +400,118 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+ * Page Comptes / Éboueurs
+ * -------------------------------------------------------------------------- */
+
+/* Badges de rôle et de statut de compte */
+.badge-role,
+.badge-account {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-role-super {
+    background-color: #EDE7F6;
+    color: #5E35B1;
+}
+
+.badge-role-admin {
+    background-color: #E8F1FB;
+    color: #265D9E;
+}
+
+.badge-role-collector {
+    background-color: #E6F4EA;
+    color: #1B7F3B;
+}
+
+.badge-role-household {
+    background-color: #EEF0F2;
+    color: #5B6570;
+}
+
+.badge-account-active {
+    background-color: #E6F4EA;
+    color: #1B7F3B;
+}
+
+.badge-account-disabled {
+    background-color: #FDECEC;
+    color: #D94848;
+}
+
+/* Boutons d'action du tableau : icônes Tabler seules */
+.user-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.user-actions .btn {
+    --tblr-btn-icon-size: 1rem;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Bloc d'erreur sous un champ de formulaire */
+.invalid-feedback.d-block {
+    font-size: 0.8rem;
+}
+
+/* Encadré du mot de passe provisoire (affiché une seule fois) */
+.temp-password-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--mytrash-green-pale);
+    border: 1px dashed var(--mytrash-green);
+    border-radius: 12px;
+}
+
+.temp-password-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--mytrash-text);
+    word-break: break-all;
+    user-select: all;
+}
+
+/* Filtres : barre compacte */
+.user-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+
+.user-filters .form-label {
+    font-size: 0.78rem;
+    color: #6B7A6D;
+    margin-bottom: 0.25rem;
+}
+
+/* État vide ou erreur dans le tableau */
+.table-state-cell {
+    padding: 2rem 1rem !important;
+    text-align: center;
+    color: #6B7A6D;
+}
+
+/* --------------------------------------------------------------------------
  * Petits écrans : la sidebar reste lisible et la barre du haut se replie
  * -------------------------------------------------------------------------- */
 @media (max-width: 991.98px) {
