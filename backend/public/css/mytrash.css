@@ -1847,3 +1847,89 @@ body.mt-page-map .mt-footer {
     border: 1px solid var(--mt-line);
     border-radius: 999px;
 }
+
+/* --------------------------------------------------------------------------
+ * 23. Graphique « Signalements par jour » du tableau de bord
+ *     SVG dessiné à la taille réelle (1 unité = 1 px), aplats opaques.
+ * -------------------------------------------------------------------------- */
+.mt-chart {
+    position: relative;
+    width: 100%;
+    min-height: 150px;
+}
+
+.mt-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Bascule de période : deux boutons collés, actif en aplat vert plein */
+.mt-chart-toggle {
+    display: inline-flex;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    overflow: hidden;
+}
+
+.mt-chart-toggle-btn {
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mt-chart-toggle-btn + .mt-chart-toggle-btn {
+    border-left: 1px solid var(--mt-line);
+}
+
+.mt-chart-toggle-btn.is-active {
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+}
+
+.mt-chart-toggle-btn:focus-visible {
+    outline: 2px solid var(--mt-deep);
+    outline-offset: -2px;
+}
+
+/* Infobulle de survol / focus */
+.mt-chart-tooltip {
+    position: absolute;
+    z-index: 5;
+    padding: 8px 10px;
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    box-shadow: 0 1px 2px var(--mt-track);
+    color: var(--mt-ink);
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.mt-chart-status {
+    font-size: 13px;
+    color: var(--mt-grey);
+}
+
+.mt-chart-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--mt-ink);
+}
+
+.mt-chart-empty {
+    padding: 22px 12px;
+    text-align: center;
+    color: var(--mt-grey);
+    font-size: 13.5px;
+}

@@ -16,6 +16,69 @@ class ReportController extends Controller
     use AdminScope, ApiResponse;
 
     /**
+     * Série quotidienne des signalements (7 ou 30 jours) — endpoint ADDITIF.
+     *
+     * Une seule requête SQL groupée (jour + statut) ; la continuité de la série
+     * (jours sans signalement à 0, ordre du plus ancien au plus récent) est
+     * construite en PHP, sans boucle de requête par jour.
+     */
+    public function series(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'days' => ['nullable', 'integer', Rule::in([7, 30])],
+            'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
+        ]);
+
+        $days = (int) ($data['days'] ?? 7);
+
+        // Le sector_admin est borné à son secteur, quoi qu'il demande (même règle
+        // que pour la liste des signalements).
+        $sectorId = $this->actingSectorId($request) ?? ($data['sector_id'] ?? null);
+
+        // Fenêtre glissante : de (days - 1) jours avant aujourd'hui à aujourd'hui,
+        // en fuseau de l'application (Africa/Porto-Novo), comme le reste de l'API.
+        $start = now()->startOfDay()->subDays($days - 1);
+
+        // Colonne de rattachement : `reported_at` (date de CRÉATION du signalement).
+        $rows = Report::query()
+            ->selectRaw('DATE(reported_at) as day, status, COUNT(*) as total')
+            ->where('reported_at', '>=', $start)
+            ->when($sectorId !== null, fn ($query) => $query->where('sector_id', $sectorId))
+            ->groupBy('day', 'status')
+            ->get();
+
+        // Pivot en mémoire : date => [statut => total]
+        $byDay = [];
+        foreach ($rows as $row) {
+            $day = (string) $row->day;
+            $status = $row->status instanceof ReportStatus
+                ? $row->status->value
+                : (string) $row->status;
+
+            $byDay[$day][$status] = (int) $row->total;
+        }
+
+        // Série continue : un élément par jour, même sans signalement
+        $series = [];
+        for ($offset = 0; $offset < $days; $offset++) {
+            $date = $start->copy()->addDays($offset)->toDateString();
+            $pending = $byDay[$date]['pending'] ?? 0;
+            $collected = $byDay[$date]['collected'] ?? 0;
+            $cancelled = $byDay[$date]['cancelled'] ?? 0;
+
+            $series[] = [
+                'date' => $date,
+                'pending' => $pending,
+                'collected' => $collected,
+                'cancelled' => $cancelled,
+                'total' => $pending + $collected + $cancelled,
+            ];
+        }
+
+        return $this->ok('Série quotidienne des signalements.', $series);
+    }
+
+    /**
      * Liste des signalements filtrée (statut, secteur, période), paginée.
      */
     public function index(Request $request): JsonResponse

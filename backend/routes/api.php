@@ -80,6 +80,10 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
         // Tableau de bord et lecture (cloisonnés par secteur dans les contrôleurs).
         Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
         Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+
+        // Série quotidienne : déclarée AVANT toute route paramétrée `reports/{...}`
+        // pour éviter qu'un identifiant ne soit interprété comme « series ».
+        Route::get('reports/series', [Admin\ReportController::class, 'series'])->name('reports.series');
         Route::get('households', [Admin\HouseholdController::class, 'index'])->name('households.index');
         Route::get('households/{household}', [Admin\HouseholdController::class, 'show'])
             ->whereNumber('household')->name('households.show');

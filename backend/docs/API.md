@@ -1800,6 +1800,51 @@ Erreurs : `422` statut inconnu (message anglais), `422` `sector_id` inexistant, 
 ```
 
 
+#### `GET /api/admin/reports/series` — série quotidienne *(endpoint ajouté)*
+
+Série continue du nombre de signalements par jour, sur une fenêtre glissante. Middleware et rôles
+identiques à `GET /api/admin/reports` (`role:super_admin,sector_admin`), et **route déclarée avant
+toute route paramétrée** `reports/{...}`.
+
+| Query | Obligatoire | Règle |
+|---|---|---|
+| `days` | non | entier, **7** (défaut) ou **30** ; toute autre valeur → `422` |
+| `sector_id` | non | doit exister ; **ignoré** pour un `sector_admin` |
+
+- **Date de rattachement** : `reported_at` (date de création du signalement), groupée par
+  `DATE(reported_at)` dans le fuseau `DB_TIMEZONE` (`+01:00`, Africa/Porto-Novo) — même base de date
+  que `collected_today` dans `/api/admin/stats`.
+- **Série continue** : une ligne par jour, du plus ancien au plus récent, **dernier jour =
+  aujourd'hui** ; les jours sans signalement valent `0`.
+- Les trois statuts sont fournis ; `total` = `pending + collected + cancelled`.
+- Une seule requête SQL groupée (`jour` + `statut`), quel que soit `days`.
+
+```bash
+curl "http://127.0.0.1:8000/api/admin/reports/series?days=7" \
+  -H "Accept: application/json" -H "Authorization: Bearer $SUPER_ADMIN_TOKEN"
+```
+
+HTTP 200 :
+
+```
+{
+    "message": "Série quotidienne des signalements.",
+    "data": [
+        { "date": "2026-12-13", "pending": 1, "collected": 8, "cancelled": 3, "total": 12 },
+        { "date": "2026-12-14", "pending": 4, "collected": 10, "cancelled": 1, "total": 15 },
+        { "date": "2026-12-15", "pending": 4, "collected": 6, "cancelled": 0, "total": 10 },
+        { "date": "2026-12-16", "pending": 3, "collected": 6, "cancelled": 5, "total": 14 },
+        { "date": "2026-12-17", "pending": 7, "collected": 8, "cancelled": 1, "total": 16 },
+        { "date": "2026-12-18", "pending": 4, "collected": 6, "cancelled": 4, "total": 14 },
+        { "date": "2026-12-19", "pending": 8, "collected": 8, "cancelled": 0, "total": 16 }
+    ]
+}
+```
+
+Erreurs : `422` si `days` n'est pas 7 ou 30 (`"The selected days is invalid."`), `422` si
+`sector_id` n'existe pas.
+
+
 ### 6.3 Ménages (lecture seule)
 
 #### `GET /api/admin/households`

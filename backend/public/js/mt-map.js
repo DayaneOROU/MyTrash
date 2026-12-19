@@ -59,6 +59,15 @@ window.MtMap = (function () {
     const DEFAULT_CENTER = [6.37, 2.39];
     const DEFAULT_ZOOM = 13;
 
+    // Zoom maximal : limite des tuiles OpenStreetMap (évite les tuiles grises)
+    const MAX_ZOOM = 19;
+
+    // Repli utilisé quand le périmètre est vide : emprise approximative de Cotonou
+    const FALLBACK_BOX = { south: 6.345, west: 2.365, north: 6.400, east: 2.450 };
+
+    // Marge par défaut des bornes de déplacement (35 % de chaque côté)
+    const DEFAULT_BOUND_PAD = 0.35;
+
     // Anneau « monde » : couvre largement la zone visible, même très dézoomé.
     // Latitude bornée à ±85 pour rester dans les limites utiles de la projection Web Mercator.
     const WORLD_RING = [
@@ -136,6 +145,64 @@ window.MtMap = (function () {
             rings.push(ring);
         });
         return rings;
+    }
+
+    /**
+     * Limites élargies d'un ensemble d'anneaux — fonction PURE (aucun accès au DOM
+     * ni à Leaflet), donc testable en Node.
+     *
+     * La marge est proportionnelle : chaque côté est éloigné de `pad` fois la
+     * largeur (respectivement la hauteur) du périmètre. Un périmètre vide renvoie
+     * l'emprise de repli de Cotonou, élargie de la même façon.
+     *
+     * @param {Array<Array<Array<number>>>} rings - anneaux [lat, lng]
+     * @param {number} [pad] - marge relative (défaut 0,35)
+     * @returns {{south: number, west: number, north: number, east: number}}
+     */
+    function computeBounds(rings, pad) {
+        const margin = typeof pad === 'number' && pad >= 0 ? pad : DEFAULT_BOUND_PAD;
+
+        let south = Infinity;
+        let west = Infinity;
+        let north = -Infinity;
+        let east = -Infinity;
+        let points = 0;
+
+        (Array.isArray(rings) ? rings : []).forEach(function (ring) {
+            if (!Array.isArray(ring)) return;
+
+            ring.forEach(function (point) {
+                if (!Array.isArray(point) || point.length < 2) return;
+
+                const lat = Number(point[0]);
+                const lng = Number(point[1]);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+                south = Math.min(south, lat);
+                north = Math.max(north, lat);
+                west = Math.min(west, lng);
+                east = Math.max(east, lng);
+                points += 1;
+            });
+        });
+
+        // Périmètre vide (ou contours illisibles) : repli sur Cotonou, sans erreur
+        if (points === 0) {
+            south = FALLBACK_BOX.south;
+            west = FALLBACK_BOX.west;
+            north = FALLBACK_BOX.north;
+            east = FALLBACK_BOX.east;
+        }
+
+        const padLat = (north - south) * margin;
+        const padLng = (east - west) * margin;
+
+        return {
+            south: south - padLat,
+            west: west - padLng,
+            north: north + padLat,
+            east: east + padLng
+        };
     }
 
     /* -------------------------------------------------------------------------
@@ -246,6 +313,7 @@ window.MtMap = (function () {
      *   - zoomControl : affiche les boutons de zoom (défaut true)
      *   - compact : marqueurs réduits pour la mini-carte (défaut false)
      *   - onModeChange : callback appelé quand le mode points/pins change
+     *   - boundPad : marge des bornes de déplacement (défaut 0,35 ; 0,15 en mini-carte)
      *   - padding : marge du fitBounds (défaut [24, 24])
      * @returns {object} instance de carte avec ses méthodes publiques
      */
@@ -256,6 +324,7 @@ window.MtMap = (function () {
             zoomControl: true,
             compact: false,
             onModeChange: null,
+            boundPad: DEFAULT_BOUND_PAD,
             padding: [24, 24]
         }, options || {});
 
@@ -268,12 +337,16 @@ window.MtMap = (function () {
             center: DEFAULT_CENTER,
             zoom: DEFAULT_ZOOM,
             zoomControl: false,
+            // Bornes posées par recomputeBounds() après chargement des secteurs
+            maxBoundsViscosity: 1.0,
             dragging: config.interactive,
             scrollWheelZoom: scrollWheelZoom,
             doubleClickZoom: config.interactive,
             boxZoom: config.interactive,
             keyboard: config.interactive,
-            touchZoom: config.interactive
+            touchZoom: config.interactive,
+            // Zoom maximal = limite des tuiles OpenStreetMap
+            maxZoom: MAX_ZOOM
         });
 
         // Boutons de zoom : en haut à droite, au-dessus des panneaux (z-index Leaflet)
@@ -281,9 +354,11 @@ window.MtMap = (function () {
             L.control.zoom({ position: 'topright' }).addTo(map);
         }
 
-        // Fond OpenStreetMap (attribution obligatoire)
+        // Fond OpenStreetMap (attribution obligatoire). maxNativeZoom = 19 : au-delà
+        // (carte ou couche), Leaflet agrandit la tuile au lieu d'en demander une vide.
         L.tileLayer(OSM_TILE_URL, {
-            maxZoom: 19,
+            maxZoom: MAX_ZOOM,
+            maxNativeZoom: MAX_ZOOM,
             attribution: OSM_ATTRIBUTION
         }).addTo(map);
 
@@ -475,8 +550,48 @@ window.MtMap = (function () {
 
             renderMask();
 
+            // Ordre imposé : bornes calculées APRÈS le chargement des secteurs et
+            // AVANT le premier fitBounds (sinon le cadrage peut sortir du périmètre).
+            recomputeBounds();
+
             if (settings.fit !== false) {
                 fitView(false);
+            }
+        }
+
+        /**
+         * Recalcule maxBounds et minZoom à partir de TOUS les secteurs chargés
+         * (indépendamment du secteur sélectionné dans le sélecteur).
+         *
+         * minZoom = zoom auquel le périmètre élargi tient entièrement dans le
+         * conteneur (map.getBoundsZoom), donc : au dézoom maximal on voit tout le
+         * périmètre avec sa marge, jamais de bande grise. Il est plafonné à
+         * PIN_MIN_ZOOM - 1 pour qu'il reste toujours possible de voir les points.
+         */
+        function recomputeBounds() {
+            // Conteneur non mesuré (carte cachée ou pas encore dans le flux) :
+            // getBoundsZoom renverrait une valeur fausse.
+            if (!container.clientWidth || !container.clientHeight) return;
+
+            const rings = Object.keys(state.ringsById).map(function (id) {
+                return state.ringsById[id];
+            });
+
+            const box = computeBounds(rings, config.boundPad);
+            const bounds = L.latLngBounds([box.south, box.west], [box.north, box.east]);
+
+            // Déplacement rigide : impossible de sortir des bornes (viscosité 1.0)
+            map.setMaxBounds(bounds);
+
+            // Zoom minimal : le périmètre élargi doit tenir dans le conteneur
+            const fitZoom = map.getBoundsZoom(bounds, false);
+            const minZoom = Math.min(fitZoom, PIN_MIN_ZOOM - 1);
+
+            map.setMinZoom(minZoom);
+
+            // Si le zoom courant est devenu inférieur au minimum, on le remonte
+            if (map.getZoom() < minZoom) {
+                map.setZoom(minZoom);
             }
         }
 
@@ -557,6 +672,10 @@ window.MtMap = (function () {
         function focus(sectorId, fit) {
             state.selectedId = sectorId === null || sectorId === undefined ? null : Number(sectorId);
             renderMask();
+
+            // Le périmètre ne change pas, mais le fitBounds doit rester dans les bornes
+            recomputeBounds();
+
             if (fit !== false) {
                 fitView(false);
             }
@@ -572,6 +691,8 @@ window.MtMap = (function () {
             resizeFrame = requestAnimationFrame(function () {
                 resizeFrame = null;
                 map.invalidateSize();
+                // La taille a changé : minZoom doit être recalculé APRÈS invalidateSize
+                recomputeBounds();
             });
         });
         observer.observe(container);
@@ -592,6 +713,9 @@ window.MtMap = (function () {
             applyMarkerMode: applyMarkerMode,
             getSelectedSectorId: function () { return state.selectedId; },
             getMarkerMode: function () { return state.mode; },
+            getMinZoom: function () { return map.getMinZoom(); },
+            getMaxBounds: function () { return map.getMaxBounds(); },
+            recomputeBounds: recomputeBounds,
             getMarkerCount: function () { return state.markers.length; },
             getSectorRingCount: function () { return Object.keys(state.ringsById).length; },
             destroy: function () {
@@ -609,6 +733,7 @@ window.MtMap = (function () {
         ringsFromSector: ringsFromSector,
         ringCenter: ringCenter,
         buildMaskRings: buildMaskRings,
+        computeBounds: computeBounds,
         markerMode: markerMode,
         modeTransition: modeTransition,
         buildPinSvg: buildPinSvg,
@@ -617,6 +742,8 @@ window.MtMap = (function () {
         PIN_MIN_ZOOM: PIN_MIN_ZOOM,
         PIN_VIEW: PIN_VIEW,
         MARKER_SIZES: MARKER_SIZES,
+        MAX_ZOOM: MAX_ZOOM,
+        DEFAULT_BOUND_PAD: DEFAULT_BOUND_PAD,
         COLORS: COLORS
     };
 })();

@@ -134,16 +134,26 @@
                 </div>
             </section>
 
-            {{-- Courbe des 7 derniers jours : aucune série journalière dans l'API (voir rapport) --}}
+            {{-- Graphique : série quotidienne de GET /api/admin/reports/series (7 ou 30 jours) --}}
             <section class="mt-panel">
                 <div class="mt-panel-head">
-                    <h3 class="mt-panel-title">Signalements des 7 derniers jours</h3>
+                    <h3 class="mt-panel-title">Signalements par jour</h3>
+                    <div class="mt-chart-toggle" role="group" aria-label="Période du graphique">
+                        <button type="button" class="mt-chart-toggle-btn is-active"
+                                data-days="7" aria-pressed="true">7 jours</button>
+                        <button type="button" class="mt-chart-toggle-btn"
+                                data-days="30" aria-pressed="false">30 jours</button>
+                    </div>
                 </div>
                 <div class="mt-panel-body">
-                    <div class="mt-placeholder">
-                        <i class="ti ti-chart-line" aria-hidden="true"></i>
-                        <strong>Courbe non disponible</strong>
-                        <span>GET /api/admin/stats ne renvoie que des totaux : aucune série par jour n'est exposée.</span>
+                    <div id="dashboard-chart" class="mt-chart">
+                        {{-- Squelette de chargement, remplacé par le SVG --}}
+                        <div class="skeleton-loading" style="height:150px;width:100%;"></div>
+                    </div>
+                    <p id="dashboard-chart-status" class="mt-chart-status mb-0 mt-2">Chargement…</p>
+                    <div id="dashboard-chart-error" class="mt-chart-error d-none mt-2">
+                        <span>Impossible de charger la série.</span>
+                        <button type="button" class="mt-btn is-small" id="dashboard-chart-retry">Réessayer</button>
                     </div>
                 </div>
             </section>
@@ -427,4 +437,5 @@
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
     <script src="{{ asset('js/mt-map.js') }}"></script>
     <script src="{{ asset('js/pages/dashboard-map.js') }}"></script>
+    <script src="{{ asset('js/pages/dashboard-chart.js') }}"></script>
 @endsection

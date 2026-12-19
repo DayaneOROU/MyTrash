@@ -55,6 +55,8 @@
         const view = MtMap.create(mapEl, {
             interactive: true,
             compact: false,
+            // Marge de déplacement de la carte plein cadre (35 % de chaque côté)
+            boundPad: 0.35,
             // Le module prévient ici quand le mode points/pins change (mention de légende)
             onModeChange: function (mode) {
                 if (zoomHint) {

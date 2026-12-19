@@ -35,6 +35,8 @@
             scrollWheelZoom: false,
             zoomControl: false,
             compact: true,
+            // Marge de déplacement plus serrée sur la mini-carte (15 %)
+            boundPad: 0.15,
             padding: [12, 12]
         });
 
