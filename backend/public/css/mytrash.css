@@ -1,534 +1,1015 @@
 /*
- * Thème MyTrash — surcharges de Tabler v1.8.4
- * Chargé APRÈS vendor/tabler/css/tabler.min.css.
- * Aucun fichier de public/vendor/tabler/ n'est modifié.
+ * Thème MyTrash — feuille de style principale du panneau d'administration.
+ * Chargée APRÈS public/vendor/tabler/css/tabler.min.css : elle ne fait que
+ * surcharger, sans jamais modifier les fichiers de public/vendor/tabler/.
+ *
+ * Règles de rendu : aplats opaques uniquement (aucun dégradé, aucune couleur
+ * translucide), ombres discrètes et opaques, texte foncé sur fond clair.
  */
 
-:root {
-    /* Palette MyTrash (vert foncé, vert clair, fond vert très pâle) */
-    --mytrash-green: #1B5E20;
-    --mytrash-green-dark: #144718;
-    --mytrash-green-light: #D7F2DB;
-    --mytrash-green-pale: #F2F8F3;
-    --mytrash-border: #DFEEE1;
-    --mytrash-text: #14351A;
-
-    /* Surcharge des variables Tabler utilisées par les liens, boutons et fonds */
-    --tblr-primary: #1B5E20;
-    --tblr-primary-rgb: 27, 94, 32;
-    --tblr-body-bg: #F2F8F3;
-    --tblr-border-color: #DFEEE1;
-    --tblr-border-radius: 12px;
+/* --------------------------------------------------------------------------
+ * 1. Polices locales (public/vendor/fonts/) — aucun CDN à l'exécution.
+ *    Inter et Fraunces sont des polices variables : un fichier par
+ *    sous-ensemble couvre toute la plage de graisses utilisée ici.
+ * -------------------------------------------------------------------------- */
+/* Inter — latin-ext */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../vendor/fonts/inter-var-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Fond général de la page : vert très pâle */
-body {
-    background-color: var(--mytrash-green-pale);
-    color: var(--mytrash-text);
+/* Inter — latin */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../vendor/fonts/inter-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Cartes : coins arrondis et ombre légère */
-.card {
-    border: 1px solid var(--mytrash-border);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(27, 94, 32, 0.06);
+/* Fraunces — latin-ext */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../vendor/fonts/fraunces-var-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-.card-header {
-    border-bottom: 1px solid var(--mytrash-border);
-    background: transparent;
-}
-
-.card-title {
-    color: var(--mytrash-text);
-    font-weight: 700;
+/* Fraunces — latin */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../vendor/fonts/fraunces-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* --------------------------------------------------------------------------
- * Sidebar
- * Cause du bug initial : .navbar-dark ne met que le texte en blanc (Tabler 1.8),
- * le fond reste blanc. On applique donc nous-mêmes le fond vert foncé.
+ * 2. Jetons de couleur et de forme
  * -------------------------------------------------------------------------- */
-.navbar-vertical.navbar-expand-lg {
-    background-color: var(--mytrash-green) !important;
-    color: #ffffff;
-    /* Variables de couleur du navbar Tabler, réécrites pour un fond foncé */
-    --tblr-navbar-color: rgba(255, 255, 255, 0.85);
-    --tblr-navbar-hover-color: #ffffff;
-    --tblr-navbar-active-color: #ffffff;
-    --tblr-navbar-brand-color: #ffffff;
-    --tblr-navbar-brand-hover-color: #ffffff;
+:root {
+    /* Palette MyTrash */
+    --mt-deep: #14532D;        /* vert profond : actifs, bannière, boutons */
+    --mt-vivid: #16A34A;       /* vert vif : succès, ramassé */
+    --mt-orange: #EA580C;      /* orange : en attente */
+    --mt-red: #DC2626;         /* rouge : badge de compteur uniquement */
+    --mt-grey: #6B7280;        /* gris : annulé, texte secondaire */
+    --mt-ink: #111827;         /* encre : texte principal */
+    --mt-page: #F4F6F3;        /* fond de page */
+    --mt-card: #FFFFFF;        /* fond des cartes */
+    --mt-line: #DCE3DC;        /* bordure 1 px */
+    --mt-hover: #E7EEE8;       /* survol des items de menu */
+    --mt-head: #EEF2EE;        /* en-tête de tableau */
+    --mt-track: #E3E8E3;       /* piste des barres de progression */
+    --mt-soft: #F1F4F1;        /* aplat neutre (états vides) */
+
+    /* Formes */
+    --mt-radius: 14px;
+    --mt-radius-md: 12px;
+    --mt-radius-sm: 10px;
+    --mt-radius-xs: 6px;
+    --mt-sidebar-w: 260px;
+    --mt-sidebar-w-collapsed: 76px;
+
+    /* Ombres : opaques, très légères, sans flou étalé */
+    --mt-shadow: 0 1px 2px #E3E8E3;
+
+    /* Typographie */
+    --mt-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --mt-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+    /* Variables Tabler réécrites pour que ses composants (boutons, liens,
+       modales, formulaires) prennent la palette MyTrash. */
+    --tblr-primary: #14532D;
+    --tblr-primary-rgb: 20, 83, 45;
+    --tblr-primary-darken: #0F3D21;
+    --tblr-link-color: #14532D;
+    --tblr-link-hover-color: #0F3D21;
+    --tblr-body-bg: #F4F6F3;
+    --tblr-body-color: #111827;
+    --tblr-border-color: #DCE3DC;
+    --tblr-border-radius: 10px;
+    --tblr-font-sans-serif: var(--mt-sans);
 }
 
-/* Logo + nom « MyTrash » en haut de la sidebar */
-.navbar-vertical .navbar-brand,
-.navbar-vertical .navbar-brand a,
-.navbar-vertical .brand-link {
-    color: #ffffff !important;
-    font-weight: 700;
-    font-size: 1.25rem;
-    letter-spacing: 0.01em;
+/* --------------------------------------------------------------------------
+ * 3. Base
+ * -------------------------------------------------------------------------- */
+body {
+    background-color: var(--mt-page);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--mt-serif);
+    font-weight: 600;
+    color: var(--mt-ink);
+    letter-spacing: -0.005em;
+}
+
+a {
+    color: var(--mt-deep);
+}
+
+/* Lisibilité de la couleur d'encre imposée par Tabler */
+.text-muted {
+    color: var(--mt-grey) !important;
+}
+
+.text-dark {
+    color: var(--mt-ink) !important;
+}
+
+/* Focus visible homogène au clavier (les contours par défaut de Tabler
+   sont très discrets). */
+:where(a, button, .mt-nav-link, [tabindex]):focus-visible {
+    outline: 2px solid var(--mt-deep);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Ossature : sidebar + colonne de contenu
+ * -------------------------------------------------------------------------- */
+.mt-shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: 100vh;
+    background-color: var(--mt-page);
+}
+
+.mt-sidebar {
+    flex: 0 0 var(--mt-sidebar-w);
+    width: var(--mt-sidebar-w);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--mt-card);
+    border-right: 1px solid var(--mt-line);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* Le repli animé évite le saut visuel du contenu */
+    transition: width 0.16s ease, flex-basis 0.16s ease;
+}
+
+.mt-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.mt-content {
+    flex: 1 1 auto;
+    padding: 22px 26px 34px;
+    width: 100%;
+    max-width: 1400px;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Sidebar : marque, groupes, items
+ * -------------------------------------------------------------------------- */
+.mt-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid var(--mt-line);
     text-decoration: none;
 }
 
-.navbar-vertical .brand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.9rem 0.25rem;
-}
-
-.navbar-vertical .brand-link svg {
-    width: 26px;
-    height: 26px;
-    color: #ffffff;
-}
-
-/* Liste du menu */
-.navbar-vertical .navbar-nav {
-    gap: 0.25rem;
-}
-
-/* Items du menu : texte clair, coins arrondis */
-.navbar-vertical .navbar-nav .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0.1rem 0.75rem;
-    padding: 0.6rem 0.85rem;
-    border-radius: 12px;
-    color: rgba(255, 255, 255, 0.86) !important;
-    font-weight: 500;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-/* Survol d'un item */
-.navbar-vertical .navbar-nav .nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.12);
-    color: #ffffff !important;
-}
-
-/* Item actif : pastille arrondie vert clair, texte vert foncé */
-.navbar-vertical .navbar-nav .nav-link.active {
-    background-color: var(--mytrash-green-light);
-    color: #123D19 !important;
-    font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-/* Icônes du menu : taille fixe et bien visibles */
-.navbar-vertical .nav-link-icon {
+.mt-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: inherit;
-    opacity: 1;
+    font-size: 20px;
 }
 
-.navbar-vertical .nav-link-icon svg {
-    width: 20px;
-    height: 20px;
-    stroke-width: 1.8;
+.mt-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
-.navbar-vertical .nav-link-title {
-    font-size: 0.95rem;
+.mt-brand-name {
+    font-family: var(--mt-serif);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--mt-ink);
+}
+
+.mt-brand-sub {
+    font-size: 13px;
+    color: var(--mt-grey);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.mt-nav {
+    padding: 14px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mt-nav-group {
+    margin: 14px 0 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--mt-grey);
+    white-space: nowrap;
+}
+
+.mt-nav-group:first-child {
+    margin-top: 2px;
+}
+
+.mt-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: var(--mt-radius-md);
+    color: var(--mt-ink);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    background-color: var(--mt-card);
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.mt-nav-link:hover,
+.mt-nav-link:focus-visible {
+    background-color: var(--mt-hover);
+    color: var(--mt-ink);
+    text-decoration: none;
+}
+
+.mt-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    flex: 0 0 22px;
+    font-size: 20px;
+    color: var(--mt-grey);
+}
+
+.mt-nav-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Item actif : pastille pleine vert profond, texte et icône blancs */
+.mt-nav-link.is-active {
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: var(--mt-shadow);
+}
+
+.mt-nav-link.is-active .mt-nav-icon {
+    color: #FFFFFF;
+}
+
+/* Pied de sidebar : profil et déconnexion */
+.mt-sidebar-foot {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--mt-line);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: var(--mt-card);
+}
+
+.mt-sidebar-foot .mt-nav-link {
+    font-size: 14px;
+}
+
+.mt-sidebar-form {
+    margin: 0;
+}
+
+.mt-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: var(--mt-radius-md);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.mt-logout-btn:hover {
+    background-color: var(--mt-hover);
+}
+
+.mt-logout-btn .mt-nav-icon {
+    color: var(--mt-red);
 }
 
 /* --------------------------------------------------------------------------
- * Barre du haut (titre de page, cloche, avatar, actions)
+ * 6. Sidebar repliée en rail d'icônes (>= 992 px)
+ * -------------------------------------------------------------------------- */
+@media (min-width: 992px) {
+    .mt-collapsed .mt-sidebar {
+        flex-basis: var(--mt-sidebar-w-collapsed);
+        width: var(--mt-sidebar-w-collapsed);
+    }
+
+    .mt-collapsed .mt-brand {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .mt-collapsed .mt-brand-text,
+    .mt-collapsed .mt-nav-text {
+        display: none;
+    }
+
+    .mt-collapsed .mt-nav {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .mt-collapsed .mt-nav-link,
+    .mt-collapsed .mt-logout-btn {
+        justify-content: center;
+        gap: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .mt-collapsed .mt-nav-icon {
+        width: auto;
+        flex: 0 0 auto;
+    }
+
+    /* Les libellés de groupe deviennent un simple filet séparateur */
+    .mt-collapsed .mt-nav-group {
+        height: 1px;
+        margin: 10px 6px;
+        padding: 0;
+        overflow: hidden;
+        color: var(--mt-card);
+        border-top: 1px solid var(--mt-line);
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Barre du haut
  * -------------------------------------------------------------------------- */
 .mt-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    padding: 0.9rem 1.25rem;
-    margin-bottom: 1.25rem;
-    background-color: #ffffff;
-    border: 1px solid var(--mytrash-border);
-    border-radius: 16px;
-    box-shadow: 0 2px 10px rgba(27, 94, 32, 0.05);
+    gap: 16px;
+    padding: 12px 26px;
+    background-color: var(--mt-card);
+    border-bottom: 1px solid var(--mt-line);
 }
 
-/* Titre de la page à gauche */
-.mt-topbar .page-title {
+.mt-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.mt-page-heading {
+    min-width: 0;
+}
+
+.mt-page-title {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--mytrash-text);
+    font-family: var(--mt-serif);
+    font-size: 22px;
+    font-weight: 600;
     line-height: 1.2;
+    color: var(--mt-ink);
+}
+
+.mt-page-sub {
+    margin: 1px 0 0;
+    font-size: 13px;
+    color: var(--mt-grey);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .mt-topbar-right {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
+    gap: 12px;
+    flex-wrap: nowrap;
 }
 
-/* Cloche de notifications : cercle vert pâle */
-.notif-btn {
-    position: relative;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+/* Bouton carré blanc bordé (hamburger / repli) */
+.mt-icon-btn {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--mytrash-green-pale);
-    border: 1px solid var(--mytrash-border);
-    color: var(--mytrash-green);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 20px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.mt-icon-btn:hover {
+    background-color: var(--mt-hover);
+}
+
+/* Bouton principal plein vert */
+.mt-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 15px;
+    border: 1px solid var(--mt-deep);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-family: var(--mt-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease;
+}
+
+.mt-btn-primary:hover {
+    background-color: #0F3D21;
+    border-color: #0F3D21;
+    color: #FFFFFF;
+}
+
+/* Cloche de notifications */
+.mt-bell {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 20px;
     text-decoration: none;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.12s ease;
 }
 
-.notif-btn:hover {
-    background-color: #E3F2E4;
-    color: var(--mytrash-green);
+.mt-bell:hover {
+    background-color: var(--mt-hover);
+    color: var(--mt-ink);
 }
 
-.notif-btn svg {
-    width: 22px;
-    height: 22px;
-}
-
-/* Badge numérique (masqué par la classe d-none quand le nombre vaut 0) */
-.notif-badge {
+/* Badge du compteur : rouge plein, masqué quand le nombre vaut 0 */
+.mt-bell-badge {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 20px;
-    height: 20px;
+    top: -6px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
     padding: 0 5px;
     border-radius: 999px;
-    background-color: #E53935;
-    color: #ffffff;
-    font-size: 11px;
+    background-color: var(--mt-red);
+    color: #FFFFFF;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #ffffff;
+    border: 2px solid var(--mt-card);
 }
 
-/* Avatar à initiales */
-.avatar-initials {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--mytrash-green);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 0.95rem;
-    flex-shrink: 0;
-}
-
+/* Bloc utilisateur : avatar rond plein, nom et rôle */
 .mt-user {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 10px;
+    padding-left: 4px;
+}
+
+.mt-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 50%;
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .mt-user-name {
+    font-size: 14px;
     font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--mytrash-text);
+    color: var(--mt-ink);
     line-height: 1.2;
+    white-space: nowrap;
 }
 
 .mt-user-meta {
-    font-size: 0.78rem;
-    color: #6B7A6D;
-    line-height: 1.2;
+    font-size: 13px;
+    color: var(--mt-grey);
+    line-height: 1.25;
+    white-space: nowrap;
 }
 
 /* --------------------------------------------------------------------------
- * Cartes de statistiques du tableau de bord
+ * 8. Bannière d'accueil du tableau de bord
  * -------------------------------------------------------------------------- */
-.stat-label {
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    font-weight: 600;
-    color: #6B7A6D;
+.mt-banner {
+    background-color: var(--mt-deep);
+    border-radius: 16px;
+    padding: 22px 26px;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
-.stat-value {
-    margin-top: 0.35rem;
-    font-size: 2rem;
+.mt-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: #FFFFFF;
+    color: var(--mt-deep);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.mt-banner-title {
+    margin: 0;
+    font-family: var(--mt-serif);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #FFFFFF;
+}
+
+.mt-banner-text {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.mt-banner-text strong {
     font-weight: 700;
+}
+
+.mt-banner-icon {
+    font-size: 54px;
+    line-height: 1;
+    color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. Cartes de statistiques (4 cartes séparées)
+ * -------------------------------------------------------------------------- */
+.mt-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.mt-stat {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius);
+    padding: 16px 18px;
+    box-shadow: var(--mt-shadow);
+}
+
+/* Carte « En attente » : filet orange à gauche et chiffre orange */
+.mt-stat.is-pending {
+    border-left: 4px solid var(--mt-orange);
+}
+
+.mt-stat-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.mt-stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mt-grey);
+    line-height: 1.3;
+}
+
+/* Icône simple, sans fond ni cadre */
+.mt-stat-icon {
+    font-size: 21px;
+    line-height: 1;
+    color: var(--mt-grey);
+}
+
+.mt-stat-value {
+    margin-top: 8px;
+    font-family: var(--mt-serif);
+    font-size: 34px;
+    font-weight: 600;
     line-height: 1.1;
-    color: var(--mytrash-text);
-    min-height: 2.7rem;
+    color: var(--mt-ink);
+    min-height: 38px;
     display: flex;
     align-items: center;
 }
 
-/* Pastille d'icône colorée à droite de la carte */
-.stat-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+.mt-stat.is-pending .mt-stat-value,
+.mt-stat.is-pending .mt-stat-icon {
+    color: var(--mt-orange);
 }
 
-.stat-icon svg {
-    width: 22px;
-    height: 22px;
-}
-
-/* Déclinaisons de couleur des pastilles */
-.stat-icon.is-green {
-    background-color: #E6F4EA;
-    color: #1B7F3B;
-}
-
-.stat-icon.is-blue {
-    background-color: #E8F1FB;
-    color: #265D9E;
-}
-
-.stat-icon.is-orange {
-    background-color: #FFF3E0;
-    color: #B25E00;
-}
-
-.stat-icon.is-red {
-    background-color: #FDECEC;
-    color: #D94848;
+.mt-stat.is-collected .mt-stat-value,
+.mt-stat.is-collected .mt-stat-icon {
+    color: var(--mt-vivid);
 }
 
 /* --------------------------------------------------------------------------
- * Badges de statut (statuts exacts de l'API : pending / collected / cancelled)
+ * 10. Panneaux (cartes de contenu)
  * -------------------------------------------------------------------------- */
-.badge-status {
-    display: inline-flex;
+.mt-panel {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius);
+    box-shadow: var(--mt-shadow);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.mt-panel-head {
+    display: flex;
     align-items: center;
-    padding: 0.3rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--mt-line);
+}
+
+.mt-panel-title {
+    margin: 0;
+    font-family: var(--mt-serif);
+    font-size: 17px;
     font-weight: 600;
+    color: var(--mt-ink);
+    line-height: 1.25;
+}
+
+.mt-panel-body {
+    padding: 16px 18px;
+    flex: 1 1 auto;
+}
+
+.mt-panel-body.is-flush {
+    padding: 0;
+}
+
+.mt-panel-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mt-deep);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mt-panel-link:hover {
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+ * 11. Tableaux
+ * -------------------------------------------------------------------------- */
+.mt-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.mt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mt-table th {
+    background-color: var(--mt-head);
+    padding: 10px 18px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #374151;
+    white-space: nowrap;
+}
+
+.mt-table td {
+    padding: 11px 18px;
+    border-top: 1px solid var(--mt-line);
+    font-size: 13.5px;
+    color: var(--mt-ink);
+    vertical-align: middle;
+}
+
+.mt-table tbody tr:hover td {
+    background-color: #FAFBFA;
+}
+
+.mt-table .is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.mt-table .is-muted {
+    color: var(--mt-grey);
+}
+
+/* --------------------------------------------------------------------------
+ * 12. Badges de statut — rectangles pleins, rayon 6 px
+ * -------------------------------------------------------------------------- */
+.mt-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--mt-radius-xs);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #FFFFFF;
+    white-space: nowrap;
+    background-color: var(--mt-grey);
+}
+
+.mt-badge.is-pending {
+    background-color: var(--mt-orange);
+}
+
+.mt-badge.is-collected {
+    background-color: var(--mt-vivid);
+}
+
+.mt-badge.is-cancelled {
+    background-color: var(--mt-grey);
+}
+
+/* Anciens noms de classes encore produits par le JavaScript des pages */
+.badge-status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--mt-radius-xs);
+    font-size: 12px;
+    font-weight: 600;
+    color: #FFFFFF;
     white-space: nowrap;
 }
 
 .badge-pending {
-    background-color: #FFF3E0;
-    color: #B25E00;
+    background-color: var(--mt-orange);
 }
 
 .badge-collected {
-    background-color: #E6F4EA;
-    color: #1B7F3B;
+    background-color: var(--mt-vivid);
 }
 
 .badge-cancelled {
-    background-color: #EEF0F2;
-    color: #5B6570;
+    background-color: var(--mt-grey);
 }
 
 /* --------------------------------------------------------------------------
- * Tableaux
+ * 13. Barres de progression (tableau « Par secteur »)
  * -------------------------------------------------------------------------- */
-.table thead th {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: #6B7A6D;
-    border-bottom-color: var(--mytrash-border);
+.mt-bar {
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--mt-track);
+    overflow: hidden;
 }
 
-.table td {
-    border-bottom-color: #EDF5EE;
-    color: var(--mytrash-text);
+.mt-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--mt-vivid);
+}
+
+.mt-bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+}
+
+.mt-bar-cell .mt-bar {
+    flex: 1 1 auto;
+}
+
+.mt-bar-value {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--mt-grey);
+    white-space: nowrap;
 }
 
 /* --------------------------------------------------------------------------
- * Emplacement de la carte du secteur
+ * 14. États vides, chargement et erreurs
  * -------------------------------------------------------------------------- */
-.map-placeholder {
+/* Squelette : pulsation d'aplats opaques (aucun dégradé) */
+.skeleton-loading {
+    background-color: #E9EEE9;
+    border-radius: 6px;
+    animation: mytrash-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes mytrash-skeleton {
+    0%, 100% {
+        background-color: #E9EEE9;
+    }
+
+    50% {
+        background-color: #DCE3DC;
+    }
+}
+
+.mt-empty {
+    padding: 26px 18px;
+    text-align: center;
+    color: var(--mt-grey);
+    font-size: 13.5px;
+}
+
+.mt-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-md);
+    background-color: var(--mt-soft);
+    color: var(--mt-ink);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.mt-note .ti {
+    font-size: 18px;
+    color: var(--mt-grey);
+    flex: 0 0 auto;
+}
+
+.mt-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--mt-radius-md);
+    border: 1px solid var(--mt-red);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.mt-alert .ti {
+    color: var(--mt-red);
+    font-size: 18px;
+}
+
+
+/* Zone réservée (aperçu de carte, courbe indisponible) */
+.mt-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 0.35rem;
-    min-height: 210px;
-    color: #6B7A6D;
-    background-color: #F8FBF8;
-    border-radius: 0 0 16px 16px;
+    gap: 6px;
+    min-height: 168px;
+    padding: 20px;
+    background-color: var(--mt-soft);
+    border: 1px dashed var(--mt-line);
+    border-radius: var(--mt-radius-md);
+    color: var(--mt-grey);
+    font-size: 13.5px;
 }
 
-.map-placeholder svg {
-    width: 40px;
-    height: 40px;
-    color: var(--mytrash-green);
-    margin-bottom: 0.25rem;
+.mt-placeholder .ti {
+    font-size: 30px;
+    color: var(--mt-deep);
 }
 
-/* --------------------------------------------------------------------------
- * Page Carte (Leaflet) — /admin/map
- * -------------------------------------------------------------------------- */
-
-/* Conteneur de la carte : hauteur fixe ; z-index 0 pour que la carte reste
-   sous les menus et les toasts Tabler */
-.admin-map {
-    width: 100%;
-    height: 560px;
-    border-radius: 12px;
-    border: 1px solid var(--mytrash-border);
-    z-index: 0;
-}
-
-.leaflet-container {
-    font-family: inherit;
-}
-
-/* Légende rouge / vert sous la carte */
-.map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-}
-
-.map-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.82rem;
-    color: var(--mytrash-text);
-}
-
-/* Pastilles de légende : mêmes teintes que les marqueurs de admin-map.js */
-.map-legend-dot {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
-}
-
-.map-legend-dot.is-red {
-    background-color: #DC2626;
-}
-
-.map-legend-dot.is-green {
-    background-color: #22C55E;
-}
-
-/* Contenu de la popup d'un ménage */
-.household-popup {
-    min-width: 160px;
-    line-height: 1.4;
-}
-
-.household-popup-name {
-    display: block;
-    margin-bottom: 0.15rem;
-}
-
-.household-popup-sector {
-    color: #6B7A6D;
-    font-size: 0.85rem;
-}
-
-.household-popup-status {
-    margin-top: 0.25rem;
-    font-weight: 600;
-}
-
-@media (max-width: 767.98px) {
-    .admin-map {
-        height: 420px;
-    }
+.mt-placeholder strong {
+    color: var(--mt-ink);
+    font-size: 14px;
 }
 
 /* --------------------------------------------------------------------------
- * Squelette de chargement
+ * 15. Badges de rôle et de compte (page Comptes / Éboueurs)
  * -------------------------------------------------------------------------- */
-.skeleton-loading {
-    background: linear-gradient(90deg, #E4EFE6 25%, #F3F9F4 50%, #E4EFE6 75%);
-    background-size: 200% 100%;
-    animation: mytrash-skeleton 1.5s infinite;
-    border-radius: 6px;
-}
-
-@keyframes mytrash-skeleton {
-    0% {
-        background-position: 200% 0;
-    }
-
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-/* Boutons : arrondis cohérents avec le thème */
-.btn {
-    border-radius: 10px;
-}
-
-/* --------------------------------------------------------------------------
- * Page Comptes / Éboueurs
- * -------------------------------------------------------------------------- */
-
-/* Badges de rôle et de statut de compte */
 .badge-role,
 .badge-account {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.3rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--mt-radius-xs);
+    font-size: 12px;
     font-weight: 600;
+    color: #FFFFFF;
     white-space: nowrap;
+    background-color: var(--mt-grey);
 }
 
 .badge-role-super {
-    background-color: #EDE7F6;
-    color: #5E35B1;
+    background-color: var(--mt-deep);
 }
 
 .badge-role-admin {
-    background-color: #E8F1FB;
-    color: #265D9E;
+    background-color: #1F6B3B;
 }
 
 .badge-role-collector {
-    background-color: #E6F4EA;
-    color: #1B7F3B;
+    background-color: var(--mt-vivid);
 }
 
 .badge-role-household {
-    background-color: #EEF0F2;
-    color: #5B6570;
+    background-color: var(--mt-grey);
 }
 
 .badge-account-active {
-    background-color: #E6F4EA;
-    color: #1B7F3B;
+    background-color: var(--mt-vivid);
 }
 
 .badge-account-disabled {
-    background-color: #FDECEC;
-    color: #D94848;
+    background-color: var(--mt-grey);
 }
 
-/* Boutons d'action du tableau : icônes Tabler seules */
+/* Boutons d'action des tableaux : carrés, icône seule */
 .user-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 6px;
     white-space: nowrap;
 }
 
@@ -540,65 +1021,335 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: 8px;
 }
 
-/* Bloc d'erreur sous un champ de formulaire */
-.invalid-feedback.d-block {
-    font-size: 0.8rem;
-}
-
-/* Encadré du mot de passe provisoire (affiché une seule fois) */
-.temp-password-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background-color: var(--mytrash-green-pale);
-    border: 1px dashed var(--mytrash-green);
-    border-radius: 12px;
-}
-
-.temp-password-value {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--mytrash-text);
-    word-break: break-all;
-    user-select: all;
-}
-
-/* Filtres : barre compacte */
+/* Barre de filtres */
 .user-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 12px;
     align-items: flex-end;
 }
 
 .user-filters .form-label {
-    font-size: 0.78rem;
-    color: #6B7A6D;
-    margin-bottom: 0.25rem;
+    font-size: 13px;
+    color: var(--mt-ink);
+    margin-bottom: 4px;
 }
 
-/* État vide ou erreur dans le tableau */
+/* État vide / erreur / chargement dans un tableau */
 .table-state-cell {
-    padding: 2rem 1rem !important;
+    padding: 26px 16px !important;
     text-align: center;
-    color: #6B7A6D;
+    color: var(--mt-grey);
+}
+
+/* Mot de passe provisoire affiché une seule fois */
+.temp-password-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: var(--mt-soft);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-md);
+}
+
+.temp-password-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--mt-ink);
+    word-break: break-all;
+    user-select: all;
+}
+
+.invalid-feedback.d-block {
+    font-size: 13px;
 }
 
 /* --------------------------------------------------------------------------
- * Petits écrans : la sidebar reste lisible et la barre du haut se replie
+ * 16. Page Carte (Leaflet) — /admin/map
  * -------------------------------------------------------------------------- */
+.admin-map {
+    width: 100%;
+    height: 560px;
+    border-radius: var(--mt-radius-md);
+    border: 1px solid var(--mt-line);
+    z-index: 0;
+}
+
+.leaflet-container {
+    font-family: var(--mt-sans);
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.map-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--mt-ink);
+}
+
+.map-legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px var(--mt-grey);
+}
+
+.map-legend-dot.is-red {
+    background-color: var(--mt-red);
+}
+
+.map-legend-dot.is-green {
+    background-color: var(--mt-vivid);
+}
+
+.household-popup {
+    min-width: 160px;
+    line-height: 1.4;
+    font-size: 13px;
+}
+
+.household-popup-name {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.household-popup-sector {
+    color: var(--mt-grey);
+    font-size: 13px;
+}
+
+.household-popup-status {
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+    .admin-map {
+        height: 420px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * 17. Harmonisation des composants Tabler réutilisés (cartes, tableaux,
+ *     formulaires, alertes, modales, pagination) avec la palette MyTrash.
+ * -------------------------------------------------------------------------- */
+.card {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius);
+    box-shadow: var(--mt-shadow);
+}
+
+.card-header {
+    background-color: var(--mt-card);
+    border-bottom: 1px solid var(--mt-line);
+    padding: 14px 18px;
+}
+
+.card-footer {
+    background-color: var(--mt-card);
+    border-top: 1px solid var(--mt-line);
+}
+
+.card-title {
+    font-family: var(--mt-serif);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--mt-ink);
+}
+
+.table thead th {
+    background-color: var(--mt-head);
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--mt-line);
+}
+
+.table td {
+    font-size: 13.5px;
+    color: var(--mt-ink);
+    border-bottom: 1px solid var(--mt-line);
+}
+
+/* Formulaires : champs blancs bordés, libellés en encre */
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mt-ink);
+    margin-bottom: 4px;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 14px;
+    min-height: 38px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--mt-deep);
+    box-shadow: 0 0 0 3px #E7EEE8;
+}
+
+/* Alertes : aplats opaques, bordure gauche colorée */
+.alert {
+    border-radius: var(--mt-radius-md);
+    font-size: 13.5px;
+    color: var(--mt-ink);
+}
+
+.alert-info {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-left: 4px solid var(--mt-deep);
+    color: var(--mt-ink);
+}
+
+.alert-warning {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-left: 4px solid var(--mt-orange);
+    color: var(--mt-ink);
+}
+
+.alert-danger {
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-left: 4px solid var(--mt-red);
+    color: var(--mt-ink);
+}
+
+/* Modales */
+.modal-content {
+    border-radius: var(--mt-radius);
+    border: 1px solid var(--mt-line);
+    box-shadow: var(--mt-shadow);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--mt-line);
+}
+
+/* Pagination */
+.page-link {
+    color: var(--mt-ink);
+    border-color: var(--mt-line);
+    font-size: 13.5px;
+}
+
+.page-item.active .page-link {
+    background-color: var(--mt-deep);
+    border-color: var(--mt-deep);
+    color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+ * 18. Mobile : sidebar en offcanvas Bootstrap natif (< 992 px)
+ * -------------------------------------------------------------------------- */
+.mt-offcanvas {
+    width: 272px;
+    background-color: var(--mt-card);
+    border-right: 1px solid var(--mt-line);
+}
+
+.mt-offcanvas .mt-nav {
+    padding-top: 6px;
+}
+
 @media (max-width: 991.98px) {
-    .mt-topbar {
-        padding: 0.75rem 1rem;
+    /* La sidebar fixe disparaît : le contenu occupe toute la largeur */
+    .mt-sidebar {
+        display: none;
     }
 
-    .mt-topbar .page-title {
-        font-size: 1.2rem;
+    .mt-content {
+        padding: 16px 14px 28px;
     }
+
+    .mt-topbar {
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    .mt-page-title {
+        font-size: 18px;
+    }
+
+    .mt-page-sub {
+        font-size: 13px;
+    }
+
+    /* Quatre cartes empilées par deux, puis une par ligne */
+    .mt-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .mt-stat {
+        padding: 13px 14px;
+    }
+
+    .mt-stat-value {
+        font-size: 27px;
+        min-height: 30px;
+    }
+
+    .mt-banner {
+        padding: 18px;
+    }
+
+    .mt-banner-title {
+        font-size: 21px;
+    }
+
+    .mt-banner-icon {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mt-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Sur très petits écrans : nom et rôle masqués, avatar conservé */
+    .mt-user-text {
+        display: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * 19. Pied de page du panneau
+ * -------------------------------------------------------------------------- */
+.mt-footer {
+    padding: 14px 26px 20px;
+    font-size: 13px;
+    color: var(--mt-grey);
+    border-top: 1px solid var(--mt-line);
+    background-color: var(--mt-card);
 }

@@ -1,4 +1,9 @@
-{{-- Layout du panneau d'administration MyTrash (Tabler + thème public/css/mytrash.css) --}}
+{{--
+    Layout du panneau d'administration MyTrash.
+    S'appuie sur Tabler (public/vendor/tabler/, jamais modifié) et sur le thème
+    public/css/mytrash.css. Aucune logique métier ici : le menu dépend du rôle,
+    les compteurs viennent de /api/admin/stats via public/js/api.js.
+--}}
 @php
     // Utilisateur connecté, utilisé pour le menu et la barre du haut
     $authUser = auth()->user();
@@ -13,242 +18,207 @@
         $initials = '?';
     }
 
-    // Libellé lisible du rôle et secteur affichés dans la barre du haut
+    // Rôle et secteur affichés dans la barre du haut
     $roleSlug = $authUser->role?->name;
     $roleLabel = $authUser->role?->label ?? ($roleSlug ?? '');
-    $sectorLabel = $authUser->sector?->name ?? 'Tous les secteurs';
+    $sectorName = $authUser->sector?->name;
+
+    // Sous-titre de la barre du haut : secteur de l'utilisateur s'il en a un
+    $pageSubtitle = 'Gestion des collectes'.($sectorName ? ' · '.$sectorName : '');
+
+    // Titre de la page (les vues fournissent @section('title'))
+    $pageTitle = trim($__env->yieldContent('title')) ?: 'Tableau de bord';
 @endphp
 <!DOCTYPE html>
-<html lang="fr" class="light">
+<html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'MyTrash')</title>
+    <title>{{ $pageTitle }} — MyTrash</title>
 
-    {{-- Feuilles de style Tabler (vendor non modifié) puis thème MyTrash --}}
+    {{-- Polices locales (public/vendor/fonts/) : aucun CDN à l'exécution --}}
+    <link rel="preload" href="{{ asset('vendor/fonts/inter-var-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('vendor/fonts/fraunces-var-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+    {{-- Styles Tabler, icônes, puis thème MyTrash --}}
     <link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler-vendors.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler-icons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/mytrash.css') }}">
+
+    <script>
+        // Applique l'état replié de la sidebar AVANT le premier rendu pour éviter
+        // un saut visuel. Choix mémorisé, valeur par défaut : menu ouvert.
+        (function () {
+            try {
+                if (localStorage.getItem('mytrash.sidebar') === 'collapsed') {
+                    document.documentElement.classList.add('mt-collapsed');
+                }
+            } catch (e) {
+                // localStorage indisponible (navigation privée stricte) : menu ouvert
+            }
+        })();
+    </script>
 </head>
-<body class="layout-fluid">
-    <div class="page">
-        {{-- Sidebar : fond vert foncé (thème mytrash.css) --}}
-        <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
-            <div class="container-fluid flex-column flex-nowrap">
-                {{-- Bouton de repli mobile --}}
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-label="Afficher le menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                {{-- Logo + nom de l'application --}}
-                <h1 class="navbar-brand navbar-brand-autodark mb-0">
-                    <a href="{{ route('dashboard') }}" class="brand-link">
-                        {{-- Icône Tabler « poubelle » --}}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M4 7h16" />
-                            <path d="M10 11v6" />
-                            <path d="M14 11v6" />
-                            <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                            <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                        </svg>
-                        <span>MyTrash</span>
-                    </a>
-                </h1>
-
-                {{-- Menu par rôle (inchangé) --}}
-                <div class="collapse navbar-collapse" id="sidebar-menu">
-                    <ul class="navbar-nav pt-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
-                                <span class="nav-link-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M4 4h6v6h-6z" />
-                                        <path d="M14 4h6v6h-6z" />
-                                        <path d="M4 14h6v6h-6z" />
-                                        <path d="M14 14h6v6h-6z" />
-                                    </svg>
-                                </span>
-                                <span class="nav-link-title">Tableau de bord</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.map.page') ? 'active' : '' }}" href="{{ route('admin.map.page') }}" @if(request()->routeIs('admin.map.page')) aria-current="page" @endif>
-                                <span class="nav-link-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" />
-                                        <path d="M9 4v13" />
-                                        <path d="M15 7v13" />
-                                    </svg>
-                                </span>
-                                <span class="nav-link-title">Carte</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}" @if(request()->routeIs('admin.reports')) aria-current="page" @endif>
-                                <span class="nav-link-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                        <path d="M9 13h6" />
-                                        <path d="M9 17h6" />
-                                    </svg>
-                                </span>
-                                <span class="nav-link-title">Signalements</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.households') ? 'active' : '' }}" href="{{ route('admin.households') }}" @if(request()->routeIs('admin.households')) aria-current="page" @endif>
-                                <span class="nav-link-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
-                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
-                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
-                                    </svg>
-                                </span>
-                                <span class="nav-link-title">Ménages</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.users') ? 'active' : '' }}" href="{{ route('admin.users') }}" @if(request()->routeIs('admin.users')) aria-current="page" @endif>
-                                <span class="nav-link-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
-                                        <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                        <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
-                                    </svg>
-                                </span>
-                                {{-- Libellé adapté au rôle : « Éboueurs » pour un admin de secteur --}}
-                                <span class="nav-link-title">{{ $roleSlug === 'sector_admin' ? 'Éboueurs' : 'Comptes' }}</span>
-                            </a>
-                        </li>
-                        @if($roleSlug === 'super_admin')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.sectors') ? 'active' : '' }}" href="{{ route('admin.sectors') }}" @if(request()->routeIs('admin.sectors')) aria-current="page" @endif>
-                                    <span class="nav-link-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M4 12l6 -6l4 4l6 -6" />
-                                            <path d="M4 18l6 -6l4 4l6 -6" />
-                                        </svg>
-                                    </span>
-                                    <span class="nav-link-title">Secteurs</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.sector-change-requests') ? 'active' : '' }}" href="{{ route('admin.sector-change-requests') }}" @if(request()->routeIs('admin.sector-change-requests')) aria-current="page" @endif>
-                                    <span class="nav-link-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                                            <path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
-                                            <path d="M6 12h12" />
-                                        </svg>
-                                    </span>
-                                    <span class="nav-link-title">Demandes de secteur</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.audit-logs') ? 'active' : '' }}" href="{{ route('admin.audit-logs') }}" @if(request()->routeIs('admin.audit-logs')) aria-current="page" @endif>
-                                    <span class="nav-link-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
-                                            <path d="M12 12l8 -4.5" />
-                                            <path d="M12 12l0 8.5" />
-                                            <path d="M12 12l-8 -4.5" />
-                                            <path d="M12 16.5a4.5 4.5 0 1 0 0 -9a4.5 4.5 0 0 0 0 9" />
-                                        </svg>
-                                    </span>
-                                    <span class="nav-link-title">Journal d'audit</span>
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
-                </div>
-            </div>
+<body>
+    <div class="mt-shell">
+        {{-- Sidebar fixe : visible à partir de 992 px --}}
+        <aside class="mt-sidebar" id="mt-sidebar" aria-label="Navigation principale">
+            @include('layouts.partials.sidebar')
         </aside>
 
-        {{-- Contenu principal --}}
-        <div class="page-wrapper">
-            {{-- Barre du haut : titre de la page, cloche, avatar, profil, déconnexion --}}
+        {{-- Même menu en offcanvas Bootstrap natif pour les écrans étroits --}}
+        <div class="offcanvas offcanvas-start mt-offcanvas" tabindex="-1" id="mt-offcanvas" aria-labelledby="mt-offcanvas-title">
+            <div class="visually-hidden" id="mt-offcanvas-title">Navigation principale</div>
+            @include('layouts.partials.sidebar')
+        </div>
+
+        <div class="mt-main">
+            {{-- Barre du haut : bouton de menu, titre, cloche, actualiser, avatar --}}
             <header class="mt-topbar">
-                <h1 class="page-title">@yield('title', 'Tableau de bord')</h1>
+                <div class="mt-topbar-left">
+                    {{-- Repli / déploiement de la sidebar (écrans larges) --}}
+                    <button type="button"
+                            id="mt-sidebar-toggle"
+                            class="mt-icon-btn d-none d-lg-inline-flex"
+                            aria-controls="mt-sidebar"
+                            aria-expanded="true"
+                            aria-label="Replier le menu">
+                        <i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i>
+                    </button>
+
+                    {{-- Ouverture du menu en offcanvas (écrans étroits) --}}
+                    <button type="button"
+                            class="mt-icon-btn d-lg-none"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#mt-offcanvas"
+                            aria-controls="mt-offcanvas"
+                            aria-expanded="false"
+                            aria-label="Ouvrir le menu">
+                        <i class="ti ti-menu-2" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="mt-page-heading">
+                        <h1 class="mt-page-title">{{ $pageTitle }}</h1>
+                        <p class="mt-page-sub">{{ $pageSubtitle }}</p>
+                    </div>
+                </div>
 
                 <div class="mt-topbar-right">
-                    {{-- Cloche : le badge est rempli par api.js depuis GET /api/admin/stats --}}
-                    <a href="{{ route('admin.reports') }}" id="notif-bell" class="notif-btn" title="Signalements en attente" aria-label="Voir les signalements en attente">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
-                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
-                        </svg>
-                        {{-- Badge numérique, masqué (d-none) quand pending_reports vaut 0 --}}
-                        <span id="notif-badge" class="notif-badge d-none" aria-live="polite">0</span>
+                    {{-- Cloche : badge rempli par api.js depuis GET /api/admin/stats --}}
+                    <a href="{{ route('admin.reports') }}"
+                       class="mt-bell"
+                       title="Signalements en attente"
+                       aria-label="Voir les signalements en attente">
+                        <i class="ti ti-bell" aria-hidden="true"></i>
+                        <span id="notif-badge" class="mt-bell-badge d-none" aria-live="polite">0</span>
                     </a>
 
-                    {{-- Avatar à initiales + nom, rôle et secteur --}}
+                    {{-- Actualiser : recharge les données de la page (aucun polling) --}}
+                    <button type="button" id="mt-refresh" class="mt-btn-primary" title="Actualiser les données">
+                        <i class="ti ti-refresh" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Actualiser</span>
+                    </button>
+
+                    {{-- Utilisateur : avatar à initiales, nom et rôle --}}
                     <div class="mt-user">
-                        <span class="avatar-initials" aria-hidden="true">{{ $initials }}</span>
-                        <div class="mt-user-text d-none d-md-block">
+                        <span class="mt-avatar" aria-hidden="true">{{ $initials }}</span>
+                        <div class="mt-user-text">
                             <div class="mt-user-name">{{ $authUser->name }}</div>
-                            <div class="mt-user-meta">{{ $roleLabel }} · {{ $sectorLabel }}</div>
+                            <div class="mt-user-meta">{{ $roleLabel }}</div>
                         </div>
                     </div>
-
-                    <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-secondary">Mon profil</a>
-
-                    {{-- Déconnexion : formulaire POST avec jeton CSRF --}}
-                    <form action="{{ route('logout') }}" method="POST" class="m-0">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Déconnexion</button>
-                    </form>
                 </div>
             </header>
 
-            {{-- Zone de contenu des pages --}}
-            <div class="page-body">
-                <div class="container-xl">
-                    @yield('content')
-                </div>
-            </div>
+            {{-- Contenu des pages --}}
+            <main class="mt-content">
+                @yield('content')
+            </main>
 
-            {{-- Pied de page --}}
-            <footer class="footer footer-transparent d-print-none">
-                <div class="container-xl">
-                    <div class="row text-center align-items-center flex-row-reverse">
-                        <div class="col-12 col-lg-auto mt-3 mt-lg-0">
-                            <ul class="list-inline list-inline-dots mb-0">
-                                <li class="list-inline-item">MyTrash &copy; 2026</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+            <footer class="mt-footer">
+                MyTrash — Gestion des collectes urbaines
             </footer>
         </div>
     </div>
 
-    {{-- Scripts : Tabler puis le client API partagé --}}
+    {{-- Scripts : Tabler (composants Bootstrap), client API partagé, puis le layout --}}
     <script src="{{ asset('vendor/tabler/js/tabler.min.js') }}"></script>
     <script src="{{ asset('js/api.js') }}"></script>
     <script>
-        // Cloche de notifications : un seul appel non bloquant au chargement.
-        // La promesse est partagée dans api.js : le dashboard réutilise le même appel.
         document.addEventListener('DOMContentLoaded', function () {
-            if (document.getElementById('notif-badge')) {
+            var root = document.documentElement;
+            var toggle = document.getElementById('mt-sidebar-toggle');
+
+            /**
+             * Applique l'état de la sidebar et met à jour le bouton (libellé + aria).
+             * @param {boolean} collapsed - true pour replier la sidebar en rail d'icônes
+             */
+            function setCollapsed(collapsed) {
+                root.classList.toggle('mt-collapsed', collapsed);
+                if (!toggle) return;
+                toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                toggle.setAttribute('aria-label', collapsed ? 'Déplier le menu' : 'Replier le menu');
+                toggle.title = collapsed ? 'Déplier le menu' : 'Replier le menu';
+                var icon = toggle.querySelector('.ti');
+                if (icon) {
+                    icon.className = collapsed
+                        ? 'ti ti-layout-sidebar-left-expand'
+                        : 'ti ti-layout-sidebar-left-collapse';
+                }
+            }
+
+            // État initial : celui appliqué dans le <head>, ou déduit de la classe présente
+            setCollapsed(root.classList.contains('mt-collapsed'));
+
+            // Bouton de repli : bascule et mémorise le choix
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    var collapsed = !root.classList.contains('mt-collapsed');
+                    setCollapsed(collapsed);
+                    try {
+                        localStorage.setItem('mytrash.sidebar', collapsed ? 'collapsed' : 'expanded');
+                    } catch (e) {
+                        // Écriture refusée : le choix ne sera simplement pas mémorisé
+                    }
+                });
+            }
+
+            // Offcanvas mobile : fermeture au clic sur un lien (le clic extérieur est
+            // déjà géré par le fond de l'offcanvas Bootstrap).
+            var offcanvasEl = document.getElementById('mt-offcanvas');
+            if (offcanvasEl) {
+                offcanvasEl.querySelectorAll('a[href]').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        var instance = tabler.Offcanvas.getInstance(offcanvasEl);
+                        if (instance) instance.hide();
+                    });
+                });
+            }
+
+            // Bouton « Actualiser » de la barre du haut : les pages qui gèrent un
+            // rafraîchissement sans rechargement écoutent l'événement et annulent le
+            // rechargement par défaut (preventDefault).
+            var refreshBtn = document.getElementById('mt-refresh');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function () {
+                    var event = new CustomEvent('mytrash:refresh', { cancelable: true });
+                    var handled = !document.dispatchEvent(event);
+                    if (!handled) {
+                        window.location.reload();
+                    }
+                });
+            }
+
+            // Cloche : un seul appel non bloquant, partagé avec le dashboard via api.js
+            if (document.getElementById('notif-badge') && typeof fetchAdminStats === 'function') {
                 fetchAdminStats().catch(function () {
                     // Erreur déjà signalée par apiFetch (toast) : rien à faire ici.
                 });
             }
         });
     </script>
+    @yield('scripts')
 </body>
 </html>

@@ -2,213 +2,188 @@
 
 @section("title", "Tableau de bord")
 
+@php
+    // Prénom seul pour la salutation de la bannière (aucune donnée métier calculée ici)
+    $firstName = explode(' ', trim((string) auth()->user()->name))[0] ?: 'à vous';
+    // Libellé de secteur affiché dans la pastille de la bannière
+    $bannerSector = auth()->user()->sector?->name ?? 'Tous les secteurs';
+@endphp
+
 @section("content")
 
     {{-- Message d'erreur global si une requête échoue --}}
-    <div id="dashboard-error" class="alert alert-danger d-none" role="alert">
-        Impossible de charger les données du tableau de bord. Réessayez avec le bouton « Actualiser ».
+    <div id="dashboard-error" class="mt-alert d-none mb-4" role="alert">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <span>Impossible de charger les données du tableau de bord. Réessayez avec le bouton « Actualiser ».</span>
     </div>
 
-    {{-- Bouton Actualiser (pas de polling) --}}
-    <div class="d-flex justify-content-end mb-3">
-        <button id="refresh-btn" class="btn btn-primary">
-            <i class="ti ti-refresh me-1" aria-hidden="true"></i>
-            Actualiser
-        </button>
-    </div>
+    {{-- Bannière d'accueil : aplat vert profond, texte blanc --}}
+    <section class="mt-banner mb-4">
+        <div>
+            <span class="mt-banner-pill">
+                <i class="ti ti-map-pin" aria-hidden="true"></i>
+                Secteur : {{ $bannerSector }}
+            </span>
+            <h2 class="mt-banner-title">Bonjour {{ $firstName }}</h2>
+            <p class="mt-banner-text" id="banner-pending">Chargement des signalements en attente…</p>
+        </div>
+        <span class="mt-banner-icon" aria-hidden="true"><i class="ti ti-trash"></i></span>
+    </section>
 
     {{-- 4 cartes de statistiques alimentées par GET /api/admin/stats --}}
-    <div class="row row-deck row-cards">
-        {{-- Carte Ménages --}}
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card">
-                <div class="card-body d-flex align-items-start justify-content-between">
-                    <div>
-                        <div class="stat-label">Ménages</div>
-                        <div class="stat-value" id="stat-households">
-                            <div class="skeleton-loading" style="height: 32px; width: 70px;"></div>
-                        </div>
-                    </div>
-                    <span class="stat-icon is-green" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
-                            <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
-                            <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
-                        </svg>
-                    </span>
-                </div>
+    <section class="mt-stats mb-4">
+        {{-- Ménages --}}
+        <article class="mt-stat">
+            <div class="mt-stat-top">
+                <div class="mt-stat-label">Ménages</div>
+                <span class="mt-stat-icon" aria-hidden="true"><i class="ti ti-home-2"></i></span>
             </div>
+            <div class="mt-stat-value" id="stat-households">
+                <span class="skeleton-loading" style="display:block;height:30px;width:64px;"></span>
+            </div>
+        </article>
+
+        {{-- Éboueurs --}}
+        <article class="mt-stat">
+            <div class="mt-stat-top">
+                <div class="mt-stat-label">Éboueurs</div>
+                <span class="mt-stat-icon" aria-hidden="true"><i class="ti ti-users"></i></span>
+            </div>
+            <div class="mt-stat-value" id="stat-collectors">
+                <span class="skeleton-loading" style="display:block;height:30px;width:64px;"></span>
+            </div>
+        </article>
+
+        {{-- Signalements en attente : filet et chiffre orange (source du badge de la cloche) --}}
+        <article class="mt-stat is-pending">
+            <div class="mt-stat-top">
+                <div class="mt-stat-label">En attente</div>
+                <span class="mt-stat-icon" aria-hidden="true"><i class="ti ti-clock"></i></span>
+            </div>
+            <div class="mt-stat-value" id="stat-pending">
+                <span class="skeleton-loading" style="display:block;height:30px;width:64px;"></span>
+            </div>
+        </article>
+
+        {{-- Ramassés aujourd'hui : chiffre vert --}}
+        <article class="mt-stat is-collected">
+            <div class="mt-stat-top">
+                <div class="mt-stat-label">Ramassés aujourd'hui</div>
+                <span class="mt-stat-icon" aria-hidden="true"><i class="ti ti-check"></i></span>
+            </div>
+            <div class="mt-stat-value" id="stat-collected-today">
+                <span class="skeleton-loading" style="display:block;height:30px;width:64px;"></span>
+            </div>
+        </article>
+    </section>
+
+    <div class="row g-4 mb-4">
+        {{-- Derniers signalements (5 premiers de GET /api/admin/reports) --}}
+        <div class="col-12 col-xl-8">
+            <section class="mt-panel">
+                <div class="mt-panel-head">
+                    <h3 class="mt-panel-title">Derniers signalements</h3>
+                    <a href="{{ route('admin.reports') }}" class="mt-panel-link">Tout voir</a>
+                </div>
+                <div class="mt-panel-body is-flush">
+                    <div class="mt-table-wrap">
+                        <table class="mt-table">
+                            <thead>
+                                <tr>
+                                    <th>Ménage</th>
+                                    <th>Secteur</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th>Éboueur</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-reports-body">
+                                <tr>
+                                    <td colspan="5">
+                                        <span class="skeleton-loading" style="display:block;height:18px;width:100%;"></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </div>
 
-        {{-- Carte Éboueurs --}}
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card">
-                <div class="card-body d-flex align-items-start justify-content-between">
-                    <div>
-                        <div class="stat-label">Éboueurs</div>
-                        <div class="stat-value" id="stat-collectors">
-                            <div class="skeleton-loading" style="height: 32px; width: 70px;"></div>
-                        </div>
-                    </div>
-                    <span class="stat-icon is-blue" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
-                            <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
-                        </svg>
-                    </span>
+        {{-- Colonne latérale : carte du secteur et série des 7 jours --}}
+        <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+            {{-- Carte du secteur : pas d'endpoint dédié côté API, simple renvoi vers /admin/map --}}
+            <section class="mt-panel">
+                <div class="mt-panel-head">
+                    <h3 class="mt-panel-title">Carte du secteur</h3>
+                    <a href="{{ route('admin.map.page') }}" class="mt-panel-link">Agrandir</a>
                 </div>
-            </div>
-        </div>
+                <div class="mt-panel-body">
+                    <div class="mt-placeholder">
+                        <i class="ti ti-map-2" aria-hidden="true"></i>
+                        <strong>Carte interactive</strong>
+                        <span>Les ménages géolocalisés s'affichent sur la page Carte.</span>
+                    </div>
+                </div>
+            </section>
 
-        {{-- Carte Signalements en attente (source du badge de la cloche) --}}
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card">
-                <div class="card-body d-flex align-items-start justify-content-between">
-                    <div>
-                        <div class="stat-label">Signalements en attente</div>
-                        <div class="stat-value" id="stat-pending">
-                            <div class="skeleton-loading" style="height: 32px; width: 70px;"></div>
-                        </div>
-                    </div>
-                    <span class="stat-icon is-orange" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
-                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
-                        </svg>
-                    </span>
+            {{-- Courbe des 7 derniers jours : aucune série journalière dans l'API (voir rapport) --}}
+            <section class="mt-panel">
+                <div class="mt-panel-head">
+                    <h3 class="mt-panel-title">Signalements des 7 derniers jours</h3>
                 </div>
-            </div>
-        </div>
-
-        {{-- Carte Ramassés aujourd'hui --}}
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card">
-                <div class="card-body d-flex align-items-start justify-content-between">
-                    <div>
-                        <div class="stat-label">Ramassés aujourd'hui</div>
-                        <div class="stat-value" id="stat-collected-today">
-                            <div class="skeleton-loading" style="height: 32px; width: 70px;"></div>
-                        </div>
+                <div class="mt-panel-body">
+                    <div class="mt-placeholder">
+                        <i class="ti ti-chart-line" aria-hidden="true"></i>
+                        <strong>Courbe non disponible</strong>
+                        <span>GET /api/admin/stats ne renvoie que des totaux : aucune série par jour n'est exposée.</span>
                     </div>
-                    <span class="stat-icon is-green" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M5 12l5 5l10 -10" />
-                        </svg>
-                    </span>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    {{--
-        Bloc « Signalements des 7 derniers jours » volontairement absent :
-        docs/API.md ne décrit aucun endpoint de série par jour (GET /api/admin/stats
-        ne renvoie que des totaux). Voir le rapport pour l'ajout d'API nécessaire.
-    --}}
-
-    {{-- Emplacement de la carte du secteur (Leaflet viendra en phase D) --}}
-    <div class="row row-cards mt-1 mb-3">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Carte du secteur</h3>
-                    <div class="card-actions">
-                        <a href="{{ route('admin.map.page') }}" class="link-primary">Agrandir</a>
-                    </div>
-                </div>
-                <div class="card-body map-placeholder">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" />
-                        <path d="M9 4v13" />
-                        <path d="M15 7v13" />
-                    </svg>
-                    <div class="fw-semibold text-dark">Bientôt disponible</div>
-                    <p class="text-muted mb-0">La carte interactive des ménages sera ajoutée dans une phase ultérieure.</p>
-                </div>
+    {{-- Tableau « Par secteur » : super_admin uniquement (présent seulement si by_sector existe) --}}
+    <section class="mt-panel d-none" id="by-sector-panel">
+        <div class="mt-panel-head">
+            <h3 class="mt-panel-title">Par secteur</h3>
+            <span class="mt-bar-value">Part des signalements en attente</span>
+        </div>
+        <div class="mt-panel-body is-flush">
+            <div class="mt-table-wrap">
+                <table class="mt-table">
+                    <thead>
+                        <tr>
+                            <th>Secteur</th>
+                            <th class="is-num">Ménages</th>
+                            <th class="is-num">Éboueurs</th>
+                            <th class="is-num">En attente</th>
+                            <th class="is-num">Ramassés aujourd'hui</th>
+                            <th>Répartition</th>
+                        </tr>
+                    </thead>
+                    <tbody id="by-sector-body"></tbody>
+                </table>
             </div>
         </div>
-    </div>
-
-    {{-- Tableau des derniers signalements (5 premiers de GET /api/admin/reports) --}}
-    <div class="row row-deck row-cards mb-3">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Derniers signalements</h3>
-                </div>
-                <div class="table-responsive">
-                    <table class="table card-table table-vcenter text-nowrap">
-                        <thead>
-                            <tr>
-                                <th>Ménage</th>
-                                <th>Secteur</th>
-                                <th>Date</th>
-                                <th>Statut</th>
-                                {{-- L'API admin/reports fournit bien « collector » (objet ou null) --}}
-                                <th>Éboueur</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recent-reports-body">
-                            <tr>
-                                <td colspan="5" class="text-center">
-                                    <div class="skeleton-loading" style="height: 40px; width: 100%;"></div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Tableau Par secteur (super_admin uniquement : présent seulement si by_sector existe) --}}
-    <div class="row row-deck row-cards mb-3" id="by-sector-row" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Par secteur</h3>
-                </div>
-                <div class="table-responsive">
-                    <table class="table card-table table-vcenter text-nowrap">
-                        <thead>
-                            <tr>
-                                <th>Secteur</th>
-                                <th>Ménages</th>
-                                <th>Éboueurs</th>
-                                <th>En attente</th>
-                                <th>Ramassés aujourd'hui</th>
-                            </tr>
-                        </thead>
-                        <tbody id="by-sector-body">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    </section>
 
     <script>
         // Correspondance entre les statuts exacts de l'API et les badges affichés
         // (pending = orange, collected = vert, cancelled = gris).
         var REPORT_STATUS_META = {
-            pending: { label: 'En attente', className: 'badge-pending' },
-            collected: { label: 'Ramassé', className: 'badge-collected' },
-            cancelled: { label: 'Annulé', className: 'badge-cancelled' }
+            pending: { label: 'En attente', className: 'is-pending' },
+            collected: { label: 'Ramassé', className: 'is-collected' },
+            cancelled: { label: 'Annulé', className: 'is-cancelled' }
         };
 
         document.addEventListener('DOMContentLoaded', function () {
-            // Chargement initial : réutilise la promesse partagée avec la cloche (un seul appel).
+            // Chargement initial : réutilise la promesse partagée avec la cloche (un seul appel)
             loadDashboard(false);
 
-            // Le bouton force un nouvel appel de /api/admin/stats puis rafraîchit tout.
-            document.getElementById('refresh-btn').addEventListener('click', function () {
+            // Bouton « Actualiser » de la barre du haut : rafraîchit sans recharger la page
+            document.addEventListener('mytrash:refresh', function (event) {
+                event.preventDefault();
                 loadDashboard(true);
             });
         });
@@ -219,8 +194,36 @@
          */
         function setStatValue(elementId, value) {
             var el = document.getElementById(elementId);
-            // Une valeur absente ou non numérique est affichée par un tiret.
+            if (!el) return;
             el.textContent = (value === null || value === undefined) ? '—' : String(value);
+        }
+
+        /**
+         * Écrit dans la bannière la phrase construite à partir de pending_reports.
+         */
+        function renderBannerPending(count) {
+            var el = document.getElementById('banner-pending');
+            if (!el) return;
+
+            var n = Number(count);
+            if (isNaN(n)) {
+                el.textContent = 'Signalements en attente indisponibles.';
+                return;
+            }
+
+            el.textContent = '';
+            if (n === 0) {
+                el.textContent = 'Aucun signalement en attente de ramassage.';
+                return;
+            }
+
+            // Nombre en gras puis texte accordé au singulier ou au pluriel
+            var strong = document.createElement('strong');
+            strong.textContent = String(n);
+            el.appendChild(strong);
+            el.appendChild(document.createTextNode(
+                n === 1 ? ' signalement en attente de ramassage.' : ' signalements en attente de ramassage.'
+            ));
         }
 
         /**
@@ -228,17 +231,17 @@
          */
         function toggleDashboardError(show) {
             var box = document.getElementById('dashboard-error');
-            box.classList.toggle('d-none', !show);
+            if (box) box.classList.toggle('d-none', !show);
         }
 
         /**
          * Charge les statistiques puis les derniers signalements.
-         * @param {boolean} force - true pour ignorer le cache de promesse (bouton Actualiser).
+         * @param {boolean} force - true pour ignorer le cache de promesse (bouton Actualiser)
          */
         async function loadDashboard(force) {
             toggleDashboardError(false);
             try {
-                // fetchAdminStats met aussi à jour le badge de la cloche (logique dans api.js).
+                // fetchAdminStats met aussi à jour le badge de la cloche (logique dans api.js)
                 var response = await fetchAdminStats(force);
                 if (!response || !response.data) {
                     throw new Error('Réponse vide');
@@ -250,6 +253,7 @@
                 setStatValue('stat-collectors', data.collectors);
                 setStatValue('stat-pending', data.pending_reports);
                 setStatValue('stat-collected-today', data.collected_today);
+                renderBannerPending(data.pending_reports);
 
                 // Tableau par secteur : uniquement présent pour le super_admin
                 renderBySector(Array.isArray(data.by_sector) ? data.by_sector : []);
@@ -259,7 +263,7 @@
             } catch (error) {
                 console.error('Erreur de chargement du tableau de bord :', error);
                 toggleDashboardError(true);
-                // Remplace les squelettes restants par un tiret pour ne pas laisser tourner l'animation.
+                // Remplace les squelettes restants par un tiret pour arrêter l'animation
                 ['stat-households', 'stat-collectors', 'stat-pending', 'stat-collected-today'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el && el.querySelector('.skeleton-loading')) {
@@ -286,9 +290,9 @@
          */
         function createStatusCell(status) {
             var td = document.createElement('td');
-            var meta = REPORT_STATUS_META[status] || { label: status || '—', className: 'badge-cancelled' };
+            var meta = REPORT_STATUS_META[status] || { label: status || '—', className: 'is-cancelled' };
             var badge = document.createElement('span');
-            badge.className = 'badge-status ' + meta.className;
+            badge.className = 'mt-badge ' + meta.className;
             badge.textContent = meta.label;
             td.appendChild(badge);
             return td;
@@ -296,27 +300,66 @@
 
         /**
          * Affiche le tableau « Par secteur » (super_admin). Masqué si absent.
+         * La barre représente la part du secteur dans les signalements en attente
+         * du périmètre (la somme des barres vaut 100 %).
          */
         function renderBySector(sectors) {
-            var row = document.getElementById('by-sector-row');
+            var panel = document.getElementById('by-sector-panel');
             var tbody = document.getElementById('by-sector-body');
+            if (!panel || !tbody) return;
             tbody.textContent = '';
 
             if (!sectors.length) {
-                row.style.display = 'none';
+                panel.classList.add('d-none');
                 return;
             }
+
+            // Total des signalements en attente du périmètre (base des pourcentages)
+            var totalPending = sectors.reduce(function (sum, sector) {
+                return sum + (Number(sector.pending_reports) || 0);
+            }, 0);
 
             sectors.forEach(function (sector) {
                 var tr = document.createElement('tr');
                 tr.appendChild(createTextCell(sector.sector_name));
-                tr.appendChild(createTextCell(sector.households, 'text-end'));
-                tr.appendChild(createTextCell(sector.collectors, 'text-end'));
-                tr.appendChild(createTextCell(sector.pending_reports, 'text-end'));
-                tr.appendChild(createTextCell(sector.collected_today, 'text-end'));
+
+                var households = createTextCell(sector.households, 'is-num');
+                var collectors = createTextCell(sector.collectors, 'is-num');
+                var pending = createTextCell(sector.pending_reports, 'is-num');
+                var collected = createTextCell(sector.collected_today, 'is-num');
+                tr.appendChild(households);
+                tr.appendChild(collectors);
+                tr.appendChild(pending);
+                tr.appendChild(collected);
+
+                // Cellule de répartition : piste + aplat vert + pourcentage
+                var pendingCount = Number(sector.pending_reports) || 0;
+                var share = totalPending > 0 ? Math.round((pendingCount / totalPending) * 100) : 0;
+
+                var cell = document.createElement('td');
+                var wrapper = document.createElement('div');
+                wrapper.className = 'mt-bar-cell';
+
+                var bar = document.createElement('div');
+                bar.className = 'mt-bar';
+                var fill = document.createElement('span');
+                fill.className = 'mt-bar-fill';
+                fill.style.width = share + '%';
+                bar.appendChild(fill);
+
+                var value = document.createElement('span');
+                value.className = 'mt-bar-value';
+                value.textContent = share + ' %';
+
+                wrapper.appendChild(bar);
+                wrapper.appendChild(value);
+                cell.appendChild(wrapper);
+                tr.appendChild(cell);
+
                 tbody.appendChild(tr);
             });
-            row.style.display = 'flex';
+
+            panel.classList.remove('d-none');
         }
 
         /**
@@ -338,7 +381,7 @@
                     var emptyRow = document.createElement('tr');
                     var emptyCell = document.createElement('td');
                     emptyCell.colSpan = 5;
-                    emptyCell.className = 'text-center text-muted';
+                    emptyCell.className = 'mt-empty';
                     emptyCell.textContent = 'Aucun signalement';
                     emptyRow.appendChild(emptyCell);
                     tbody.appendChild(emptyRow);
@@ -352,7 +395,10 @@
                     tr.appendChild(createTextCell(report.sector ? report.sector.name : null));
                     tr.appendChild(createTextCell(formatDate(report.reported_at)));
                     tr.appendChild(createStatusCell(report.status));
-                    tr.appendChild(createTextCell(report.collector ? report.collector.name : 'Non assigné'));
+                    tr.appendChild(createTextCell(
+                        report.collector ? report.collector.name : 'Non assigné',
+                        report.collector ? '' : 'is-muted'
+                    ));
                     tbody.appendChild(tr);
                 });
             } catch (error) {
@@ -361,8 +407,8 @@
                 var errorRow = document.createElement('tr');
                 var errorCell = document.createElement('td');
                 errorCell.colSpan = 5;
-                errorCell.className = 'text-center text-danger';
-                errorCell.textContent = 'Erreur de chargement';
+                errorCell.className = 'mt-empty';
+                errorCell.textContent = 'Erreur de chargement des signalements';
                 errorRow.appendChild(errorCell);
                 tbody.appendChild(errorRow);
             }
