@@ -113,6 +113,8 @@ class DatabaseSeeder extends Seeder
                 'longitude' => 2.3912000,
             ]
         );
+
+        $this->call(DayaneSeeder::class);
     }
 
     private function roleId(RoleEnum $role): int
