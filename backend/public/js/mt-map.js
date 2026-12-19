@@ -38,8 +38,21 @@ window.MtMap = (function () {
         maskOpacity: 0.55,
         selectedStroke: '#14532D',
         markerRed: '#DC2626',
-        markerGreen: '#22C55E',
+        markerGreen: '#16A34A',
         markerRing: '#FFFFFF'
+    };
+
+    // Seuil de bascule des marqueurs : en dessous, un point ; à partir de ce zoom, un pin.
+    // C'est le SEUL endroit où la valeur se change (exposée en MtMap.PIN_MIN_ZOOM).
+    const PIN_MIN_ZOOM = 15;
+
+    // Géométrie du pin dans son viewBox SVG : la POINTE est le point le plus bas (tipY).
+    const PIN_VIEW = { w: 32, h: 42, tipY: 41 };
+
+    // Tailles rendues : page Carte (normal) et mini-carte du tableau de bord (compact).
+    const MARKER_SIZES = {
+        normal: { dot: 8, pin: { w: 32, h: 42 } },
+        compact: { dot: 6, pin: { w: 24, h: 32 } }
     };
 
     // Vue de repli si aucun secteur n'a de contour (centre approximatif de Cotonou)
@@ -158,6 +171,68 @@ window.MtMap = (function () {
     }
 
     /* -------------------------------------------------------------------------
+     * Mode de rendu des marqueurs (points / pins)
+     * ---------------------------------------------------------------------- */
+
+    /**
+     * Mode de rendu correspondant à un niveau de zoom.
+     * @param {number} zoom - zoom Leaflet courant
+     * @returns {string} 'pins' à partir de PIN_MIN_ZOOM, 'points' en dessous
+     */
+    function markerMode(zoom) {
+        return Number(zoom) >= PIN_MIN_ZOOM ? 'pins' : 'points';
+    }
+
+    /**
+     * Transition de mode : renvoie le nouveau mode, ou null si rien ne change.
+     * C'est ce test qui évite de repositionner les icônes à chaque zoomend.
+     * @param {string|null} currentMode - mode actuellement appliqué
+     * @param {number} zoom - nouveau zoom
+     * @returns {string|null} mode à appliquer, ou null
+     */
+    function modeTransition(currentMode, zoom) {
+        const next = markerMode(zoom);
+        return next === currentMode ? null : next;
+    }
+
+    /**
+     * SVG statique du pin (goutte pointe en bas). Aucune donnée utilisateur n'y entre :
+     * seules la couleur (constante du thème) et la taille sont paramétrées.
+     * @param {string} color - couleur de remplissage du pin
+     * @param {{w: number, h: number}} size - taille rendue
+     * @returns {string} balise SVG
+     */
+    function buildPinSvg(color, size) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size.w + '" height="' + size.h + '"'
+            + ' viewBox="0 0 ' + PIN_VIEW.w + ' ' + PIN_VIEW.h + '" aria-hidden="true" focusable="false">'
+            // Goutte : pointe en bas (16, 41), tête circulaire centrée sur (16, 16)
+            + '<path d="M16 41 C12 33 2.5 27 2.5 16 A13.5 13.5 0 0 1 29.5 16 C29.5 27 20 33 16 41 Z"'
+            + ' fill="' + color + '" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>'
+            // Pastille blanche au centre de la tête
+            + '<circle cx="16" cy="16" r="8.5" fill="#FFFFFF"/>'
+            // Poubelle dessinée au trait, dans la couleur du pin
+            + '<g fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+            + '<path d="M11.4 13.2h9.2"/>'
+            + '<path d="M13.8 13.2v-1.2a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v1.2"/>'
+            + '<path d="M12.6 13.4l0.5 6.4a1.6 1.6 0 0 0 1.6 1.5h2.6a1.6 1.6 0 0 0 1.6-1.5l0.5-6.4"/>'
+            + '<path d="M15 15.6v3.4"/>'
+            + '<path d="M17 15.6v3.4"/>'
+            + '</g></svg>';
+    }
+
+    /**
+     * Ancrage du pin : la POINTE doit tomber sur la position du ménage.
+     * La pointe est à tipY dans un viewBox de hauteur PIN_VIEW.h : on reporte ce
+     * rapport sur la hauteur réellement rendue.
+     * @param {number} width - largeur rendue
+     * @param {number} height - hauteur rendue
+     * @returns {Array<number>} [x, y] de l'ancre, en pixels depuis le coin haut-gauche
+     */
+    function pinAnchorFor(width, height) {
+        return [width / 2, height * (PIN_VIEW.tipY / PIN_VIEW.h)];
+    }
+
+    /* -------------------------------------------------------------------------
      * Création d'une carte
      * ---------------------------------------------------------------------- */
 
@@ -169,7 +244,8 @@ window.MtMap = (function () {
      *   - interactive : booléen, active le déplacement/zoom (défaut true)
      *   - scrollWheelZoom : zoom à la molette (défaut = interactive)
      *   - zoomControl : affiche les boutons de zoom (défaut true)
-     *   - markerRadius : rayon des marqueurs (défaut 8 ; 6 en version compacte)
+     *   - compact : marqueurs réduits pour la mini-carte (défaut false)
+     *   - onModeChange : callback appelé quand le mode points/pins change
      *   - padding : marge du fitBounds (défaut [24, 24])
      * @returns {object} instance de carte avec ses méthodes publiques
      */
@@ -178,7 +254,8 @@ window.MtMap = (function () {
             interactive: true,
             scrollWheelZoom: null,
             zoomControl: true,
-            markerRadius: 8,
+            compact: false,
+            onModeChange: null,
             padding: [24, 24]
         }, options || {});
 
@@ -224,12 +301,62 @@ window.MtMap = (function () {
         const outlineLayer = L.layerGroup().addTo(map);
         const markerLayer = L.layerGroup().addTo(map);
 
+        /* ---------------------------------------------------------------------
+         * Icônes de marqueurs : créées UNE SEULE FOIS par carte (2 couleurs x 2 modes)
+         * ------------------------------------------------------------------ */
+
+        // Tailles retenues pour cette instance (compact = mini-carte du dashboard)
+        const sizes = config.compact ? MARKER_SIZES.compact : MARKER_SIZES.normal;
+
+        /**
+         * Icône « point » : petit cercle plein avec liseré blanc (aucun fond Leaflet).
+         * @param {string} color
+         * @returns {object} L.DivIcon
+         */
+        function dotIcon(color) {
+            const px = sizes.dot;
+
+            return L.divIcon({
+                className: 'mt-marker-icon',
+                iconSize: [px, px],
+                // Ancrage au centre du point
+                iconAnchor: [px / 2, px / 2],
+                popupAnchor: [0, -(px / 2) - 2],
+                html: '<span class="mt-marker-dot" style="width:' + px + 'px;height:' + px
+                    + 'px;background-color:' + color + '"></span>'
+            });
+        }
+
+        /**
+         * Icône « pin » : goutte SVG pointant vers le bas.
+         * @param {string} color
+         * @returns {object} L.DivIcon
+         */
+        function pinIcon(color) {
+            const { w, h } = sizes.pin;
+
+            return L.divIcon({
+                className: 'mt-marker-icon',
+                iconSize: [w, h],
+                // Ancrage sur la POINTE du pin (bas, centre)
+                iconAnchor: pinAnchorFor(w, h),
+                popupAnchor: [0, -h + 6],
+                html: buildPinSvg(color, sizes.pin)
+            });
+        }
+
+        const icons = {
+            points: { red: dotIcon(COLORS.markerRed), green: dotIcon(COLORS.markerGreen) },
+            pins: { red: pinIcon(COLORS.markerRed), green: pinIcon(COLORS.markerGreen) }
+        };
+
         // État courant
         const state = {
             sectors: [],
             ringsById: {},       // id secteur -> anneau [lat, lng]
             selectedId: null,    // null = tous les secteurs du périmètre
-            markers: []
+            markers: [],         // marqueurs L.marker actuellement affichés
+            mode: null           // 'points' | 'pins' (mémoire du mode courant)
         };
 
         /* ---------------------------------------------------------------------
@@ -361,6 +488,10 @@ window.MtMap = (function () {
             markerLayer.clearLayers();
             state.markers = [];
 
+            // Applique d'emblée le mode correspondant au zoom courant : après un
+            // chargement ou un rafraîchissement, aucune bascule n'est nécessaire.
+            state.mode = markerMode(map.getZoom());
+
             const list = Array.isArray(items) ? items : [];
 
             list.forEach(function (item) {
@@ -368,19 +499,54 @@ window.MtMap = (function () {
                 const lng = Number(item.longitude);
                 if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-                const marker = L.circleMarker(L.latLng(lat, lng), {
-                    radius: config.markerRadius,
-                    color: COLORS.markerRing,
-                    weight: 2,
-                    opacity: 1,
-                    fillColor: item.color === 'red' ? COLORS.markerRed : COLORS.markerGreen,
-                    fillOpacity: 1
+                const colorKey = item.color === 'red' ? 'red' : 'green';
+
+                // L.marker + divIcon dans les DEUX modes : setIcon() suffit pour
+                // basculer d'un point à un pin sans recréer les marqueurs.
+                const marker = L.marker(L.latLng(lat, lng), {
+                    icon: icons[state.mode][colorKey],
+                    // Les points/pins rouges (signalement en attente) passent au-dessus
+                    zIndexOffset: colorKey === 'red' ? 1000 : 0,
+                    riseOnHover: true,
+                    keyboard: false
                 });
 
+                // Couleur mémorisée sur le marqueur pour les changements de mode
+                marker._mtColor = colorKey;
+
+                // Même popup qu'avant : contenu construit en DOM (textContent)
                 marker.bindPopup(buildPopupContent(item));
                 marker.addTo(markerLayer);
                 state.markers.push(marker);
             });
+
+            // Prévient le consommateur (légende de la page Carte)
+            if (typeof config.onModeChange === 'function') {
+                config.onModeChange(state.mode);
+            }
+        }
+
+        /**
+         * Bascule les marqueurs existants si le mode a changé (points <-> pins).
+         * Ne fait rien pendant un simple zoom dans le même mode.
+         * @returns {boolean} true si les icônes ont été remplacées
+         */
+        function applyMarkerMode() {
+            const next = modeTransition(state.mode, map.getZoom());
+
+            // Mode inchangé : aucun travail, aucun setIcon
+            if (next === null) return false;
+
+            state.mode = next;
+            state.markers.forEach(function (marker) {
+                marker.setIcon(icons[next][marker._mtColor]);
+            });
+
+            if (typeof config.onModeChange === 'function') {
+                config.onModeChange(next);
+            }
+
+            return true;
         }
 
         /**
@@ -413,6 +579,9 @@ window.MtMap = (function () {
         // Filet de sécurité si ResizeObserver n'est pas disponible (navigateurs anciens)
         window.addEventListener('resize', invalidate);
 
+        // Bascule points <-> pins : applyMarkerMode() ne fait rien si le mode n'a pas changé
+        map.on('zoomend', applyMarkerMode);
+
         return {
             map: map,
             setSectors: setSectors,
@@ -420,7 +589,9 @@ window.MtMap = (function () {
             focus: focus,
             fitView: fitView,
             invalidate: invalidate,
+            applyMarkerMode: applyMarkerMode,
             getSelectedSectorId: function () { return state.selectedId; },
+            getMarkerMode: function () { return state.mode; },
             getMarkerCount: function () { return state.markers.length; },
             getSectorRingCount: function () { return Object.keys(state.ringsById).length; },
             destroy: function () {
@@ -431,13 +602,21 @@ window.MtMap = (function () {
         };
     }
 
-    // API exposée : conversion, masque et fabrique de carte (utile aux tests unitaires)
+    // API exposée : conversion, masque, modes de marqueurs et fabrique de carte
+    // (les fonctions pures servent aussi aux tests unitaires Node).
     return {
         create: create,
         ringsFromSector: ringsFromSector,
         ringCenter: ringCenter,
         buildMaskRings: buildMaskRings,
+        markerMode: markerMode,
+        modeTransition: modeTransition,
+        buildPinSvg: buildPinSvg,
+        pinAnchorFor: pinAnchorFor,
         WORLD_RING: WORLD_RING,
+        PIN_MIN_ZOOM: PIN_MIN_ZOOM,
+        PIN_VIEW: PIN_VIEW,
+        MARKER_SIZES: MARKER_SIZES,
         COLORS: COLORS
     };
 })();

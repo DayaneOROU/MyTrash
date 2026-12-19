@@ -41,6 +41,7 @@
         const sectorSelect = document.getElementById('map-sector-select');
         const topControls = document.getElementById('map-top-controls');
         const bottomControls = document.getElementById('map-legend');
+        const zoomHint = document.getElementById('map-zoom-hint');
 
         // État local
         const state = {
@@ -51,7 +52,16 @@
         };
 
         // Instance de carte (module partagé avec la mini-carte du tableau de bord)
-        const view = MtMap.create(mapEl, { interactive: true, markerRadius: 8 });
+        const view = MtMap.create(mapEl, {
+            interactive: true,
+            compact: false,
+            // Le module prévient ici quand le mode points/pins change (mention de légende)
+            onModeChange: function (mode) {
+                if (zoomHint) {
+                    zoomHint.classList.toggle('d-none', mode !== 'points');
+                }
+            }
+        });
 
         /* ---------------------------------------------------------------------
          * Les commandes flottantes ne doivent jamais déplacer ni zoomer la carte

@@ -56,6 +56,8 @@
                 <span class="map-legend-dot is-green" aria-hidden="true"></span>
                 Aucun signalement en attente
             </span>
+            {{-- Mention affichée uniquement en mode « points » (sous le seuil de zoom) --}}
+            <span class="mt-map-zoom-hint d-none" id="map-zoom-hint">Zoomez pour voir les pins</span>
             <span class="mt-map-count" id="map-count">0 ménage affiché</span>
         </div>
 

@@ -34,7 +34,7 @@
             interactive: true,
             scrollWheelZoom: false,
             zoomControl: false,
-            markerRadius: 6,
+            compact: true,
             padding: [12, 12]
         });
 

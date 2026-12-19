@@ -1813,3 +1813,37 @@ body.mt-page-map .mt-footer {
         bottom: 64px;
     }
 }
+
+/* --------------------------------------------------------------------------
+ * 22. Icônes de marqueurs (points et pins) — divIcon Leaflet
+ * -------------------------------------------------------------------------- */
+
+/* L'icône divIcon de Leaflet a par défaut un fond blanc et une bordure :
+   on les neutralise, le dessin est entièrement contenu dans le SVG généré. */
+.mt-marker-icon {
+    background: none;
+    border: 0;
+}
+
+/* Mode « points » : petit cercle plein, liseré blanc de 1,5 px */
+.mt-marker-dot {
+    display: block;
+    box-sizing: border-box;
+    border: 1.5px solid #FFFFFF;
+    border-radius: 50%;
+}
+
+/* Mode « pins » : le SVG est calé sur la taille déclarée dans l'icône */
+.mt-marker-icon svg {
+    display: block;
+}
+
+/* Mention « Zoomez pour voir les pins » dans la légende de la page Carte */
+.mt-map-zoom-hint {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mt-ink);
+    padding: 2px 8px;
+    border: 1px solid var(--mt-line);
+    border-radius: 999px;
+}
