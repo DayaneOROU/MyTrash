@@ -47,6 +47,8 @@ class AuditLogController extends Controller
             'old_values' => $log->old_values,
             'new_values' => $log->new_values,
             'ip_address' => $log->ip_address,
+            // Champ ajouté pour le panneau web (additif : les clients existants l'ignorent).
+            'user_agent' => $log->user_agent,
             'created_at' => $log->created_at?->toIso8601String(),
         ]);
     }

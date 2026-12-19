@@ -3037,6 +3037,8 @@ Erreur `409` si déjà traitée :
 
 ### 6.8 `GET /api/admin/audit-logs` — journal d'audit
 
+> Ajout additif : chaque entrée expose désormais `user_agent` (voir §9.20) en plus de `ip_address`.
+
 | Query | Obligatoire | Règle |
 |---|---|---|
 | `user_id` | non | doit exister dans `users` |
@@ -4040,9 +4042,8 @@ Les ménages **sans coordonnées** (`latitude` ou `longitude` nulles) sont **exc
 | `old_values` | objet | oui | valeurs avant, **déjà expurgées** des clés sensibles (`password`, `token`…) |
 | `new_values` | objet | oui | valeurs après |
 | `ip_address` | string | oui | IP de la requête |
+| `user_agent` | string | oui | agent HTTP de la requête (**champ ajouté** pour le panneau web ; il est stocké en base et était jusqu'ici non exposé — ajout additif, les clients existants peuvent l'ignorer) |
 | `created_at` | string | oui | horodatage |
-
-`user_agent` est stocké en base mais **non exposé** par l'API.
 
 ### 9.21 `PageMeta` — bloc `meta` de toute réponse paginée
 
