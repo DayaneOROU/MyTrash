@@ -9,7 +9,7 @@ Route::middleware(['auth', 'active', 'password.changed', 'role:super_admin,secto
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
     // Nom distinct de la route API « admin.map » (/api/admin/map) pour éviter la collision.
     Route::get('/admin/map', fn () => view('admin.map', ['title' => 'Carte']))->name('admin.map.page');
-    Route::get('/admin/reports', fn () => view('admin.placeholder', ['title' => 'Signalements']))->name('admin.reports');
+    Route::get('/admin/reports', fn () => view('admin.reports', ['title' => 'Signalements']))->name('admin.reports');
     Route::get('/admin/households', fn () => view('admin.placeholder', ['title' => 'Ménages']))->name('admin.households');
     Route::get('/admin/users', fn () => view('admin.users', [
         'title' => auth()->user()->role?->name === 'sector_admin' ? 'Éboueurs' : 'Comptes',
