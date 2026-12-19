@@ -447,3 +447,387 @@ function confirmDialog(options = {}) {
         modal.show();
     });
 }
+
+/* --------------------------------------------------------------------------
+ * Helpers partagés par les pages du panneau : filtres dans l'URL, tableaux
+ * paginés (squelette / vide / erreur), modale de détail, listes de champs.
+ * ----------------------------------------------------------------------- */
+
+/**
+ * Lit les filtres non vides présents dans l'URL.
+ * @param {string[]} keys - Noms de paramètres attendus
+ * @returns {object} Filtres trouvés
+ */
+function readUrlFilters(keys) {
+    const params = new URLSearchParams(window.location.search);
+    const filters = {};
+    keys.forEach(key => {
+        const value = params.get(key);
+        if (value !== null && value !== '') {
+            filters[key] = value;
+        }
+    });
+    return filters;
+}
+
+/**
+ * Écrit les filtres dans l'URL sans recharger la page (liens partageables).
+ * @param {object} filters
+ */
+function writeUrlFilters(filters) {
+    const params = new URLSearchParams();
+    Object.keys(filters).forEach(key => {
+        const value = filters[key];
+        if (value !== null && value !== undefined && value !== '') {
+            params.set(key, String(value));
+        }
+    });
+    const query = params.toString();
+    const url = window.location.pathname + (query ? '?' + query : '');
+    window.history.replaceState({}, '', url);
+}
+
+/**
+ * Met un bouton en attente : désactivé, libellé d'origine conservé.
+ * @param {HTMLButtonElement} button
+ * @param {boolean} busy
+ */
+function setButtonBusy(button, busy) {
+    if (!button) return;
+    if (busy) {
+        if (!button.dataset.idleLabel) {
+            button.dataset.idleLabel = button.innerHTML;
+        }
+        button.disabled = true;
+    } else {
+        button.disabled = false;
+        if (button.dataset.idleLabel) {
+            button.innerHTML = button.dataset.idleLabel;
+            delete button.dataset.idleLabel;
+        }
+    }
+}
+
+/**
+ * Correspondance statut de signalement -> libellé et classe de badge pleine.
+ * @param {string} status - pending | collected | cancelled
+ * @returns {{label: string, className: string}}
+ */
+function reportStatusMeta(status) {
+    const known = {
+        pending: { label: 'En attente', className: 'is-pending' },
+        collected: { label: 'Ramassé', className: 'is-collected' },
+        cancelled: { label: 'Annulé', className: 'is-cancelled' }
+    };
+    return known[status] || { label: status || '—', className: 'is-cancelled' };
+}
+
+/**
+ * Construit un badge plein (texte échappé).
+ * @param {string} label
+ * @param {string} className - Classe de couleur (is-pending, is-collected, ...)
+ * @returns {HTMLSpanElement}
+ */
+function createBadge(label, className) {
+    const badge = document.createElement('span');
+    badge.className = 'mt-badge ' + (className || '');
+    badge.textContent = label;
+    return badge;
+}
+
+/**
+ * Ouvre une modale Tabler et renvoie un handle de fermeture.
+ * @param {object} options - {title, size, body (Node), footer (Array<{label, variant, onClick}>), onClose}
+ * @returns {{close: Function, element: HTMLElement}}
+ */
+function openModal(options = {}) {
+    const modalEl = document.createElement('div');
+    modalEl.className = 'modal fade';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-hidden', 'true');
+
+    const dialog = document.createElement('div');
+    dialog.className = 'modal-dialog modal-dialog-centered' + (options.size ? ' modal-' + options.size : '');
+
+    const content = document.createElement('div');
+    content.className = 'modal-content';
+
+    const header = document.createElement('div');
+    header.className = 'modal-header';
+    const titleEl = document.createElement('h5');
+    titleEl.className = 'modal-title';
+    titleEl.textContent = options.title || 'Détail';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-close';
+    closeBtn.setAttribute('data-bs-dismiss', 'modal');
+    closeBtn.setAttribute('aria-label', 'Fermer');
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+
+    const body = document.createElement('div');
+    body.className = 'modal-body';
+    if (options.body) {
+        body.appendChild(options.body);
+    }
+
+    content.appendChild(header);
+    content.appendChild(body);
+
+    // Boutons de pied de page facultatifs (ex. actions d'administration)
+    const buttons = Array.isArray(options.footer) ? options.footer : [];
+    if (buttons.length > 0) {
+        const footer = document.createElement('div');
+        footer.className = 'modal-footer';
+        buttons.forEach(descriptor => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-' + (descriptor.variant || 'secondary');
+            button.textContent = descriptor.label;
+            if (typeof descriptor.onClick === 'function') {
+                button.addEventListener('click', () => descriptor.onClick(handle, button));
+            }
+            footer.appendChild(button);
+        });
+        content.appendChild(footer);
+    }
+
+    dialog.appendChild(content);
+    modalEl.appendChild(dialog);
+    document.body.appendChild(modalEl);
+
+    const modal = new tabler.Modal(modalEl);
+    const handle = {
+        element: modalEl,
+        close: () => modal.hide()
+    };
+
+    modalEl.addEventListener('hidden.bs.modal', () => {
+        modal.dispose();
+        modalEl.remove();
+        if (typeof options.onClose === 'function') {
+            options.onClose();
+        }
+    });
+
+    modal.show();
+    return handle;
+}
+
+/**
+ * Remplit un conteneur avec une liste libellé / valeur (texte échappé).
+ * @param {HTMLElement} container
+ * @param {Array<[string, *]>} pairs
+ * @returns {HTMLElement} le conteneur
+ */
+function renderDetailList(container, pairs) {
+    container.replaceChildren();
+
+    pairs.forEach(([label, value]) => {
+        const row = document.createElement('div');
+        row.className = 'mt-detail-row';
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'mt-detail-label';
+        labelEl.textContent = label;
+
+        const valueEl = document.createElement('div');
+        valueEl.className = 'mt-detail-value';
+
+        if (value instanceof Node) {
+            valueEl.appendChild(value);
+        } else if (value === null || value === undefined || value === '') {
+            valueEl.textContent = '—';
+            valueEl.classList.add('is-muted');
+        } else {
+            valueEl.textContent = String(value);
+        }
+
+        row.appendChild(labelEl);
+        row.appendChild(valueEl);
+        container.appendChild(row);
+    });
+
+    return container;
+}
+
+/**
+ * Tableau paginé générique : squelette, état vide, erreur, filtres et pagination.
+ *
+ * @param {object} config
+ *   - tbody / pagination / states {loading, empty, error} : sélecteurs CSS
+ *   - filterForm : sélecteur du formulaire de filtres (champs marqués data-filter)
+ *   - columns : nombre de colonnes (colspan de l'état vide)
+ *   - filters : filtres initiaux (par défaut ceux de l'URL)
+ *   - load : async ({page, filters}) => {data, meta}
+ *   - row : (item) => HTMLTableRowElement
+ *   - onLoaded : (réponse) => void
+ * @returns {{reload: Function, setFilters: Function, reset: Function, getState: Function}}
+ */
+function createDataTable(config) {
+    const tbody = document.querySelector(config.tbody);
+    const paginationBox = config.pagination ? document.querySelector(config.pagination) : null;
+    const filterForm = config.filterForm ? document.querySelector(config.filterForm) : null;
+
+    const blocks = {
+        loading: config.states?.loading ? document.querySelector(config.states.loading) : null,
+        empty: config.states?.empty ? document.querySelector(config.states.empty) : null,
+        error: config.states?.error ? document.querySelector(config.states.error) : null
+    };
+
+    const columns = config.columns || 1;
+    const state = { page: 1, filters: { ...(config.filters || {}) } };
+
+    /** Affiche un seul bloc d'état (ou aucun si name vaut null). */
+    function showBlock(name) {
+        Object.keys(blocks).forEach(key => {
+            if (blocks[key]) {
+                blocks[key].classList.toggle('d-none', key !== name);
+            }
+        });
+    }
+
+    /** Lit les champs data-filter du formulaire et met à jour l'état. */
+    function collectFilters() {
+        const filters = {};
+        if (!filterForm) return filters;
+
+        filterForm.querySelectorAll('[data-filter]').forEach(field => {
+            const value = (field.value || '').trim();
+            if (value !== '') {
+                filters[field.dataset.filter] = value;
+            }
+        });
+        return filters;
+    }
+
+    /** Aligne les champs du formulaire sur l'état courant. */
+    function syncInputs() {
+        if (!filterForm) return;
+        filterForm.querySelectorAll('[data-filter]').forEach(field => {
+            field.value = state.filters[field.dataset.filter] || '';
+        });
+    }
+
+    function renderPaginationBar(meta) {
+        if (!paginationBox) return;
+
+        renderPagination(meta, paginationBox, page => {
+            state.page = page;
+            load();
+        });
+
+        // La pagination Tabler n'est pas stylée pour le thème : on utilise nos classes
+        paginationBox.querySelectorAll('a[data-page]').forEach(link => {
+            link.classList.add('mt-page-link');
+        });
+    }
+
+    async function load() {
+        showBlock('loading');
+        if (paginationBox) paginationBox.replaceChildren();
+
+        try {
+            const response = await config.load({ page: state.page, filters: { ...state.filters } });
+
+            if (!response || !Array.isArray(response.data)) {
+                throw new Error('Réponse invalide');
+            }
+
+            tbody.replaceChildren();
+
+            if (response.data.length === 0) {
+                showBlock('empty');
+            } else {
+                response.data.forEach((item, index) => {
+                    tbody.appendChild(config.row(item, index));
+                });
+                showBlock(null);
+            }
+
+            renderPaginationBar(response.meta);
+
+            if (typeof config.onLoaded === 'function') {
+                config.onLoaded(response);
+            }
+        } catch (error) {
+            console.error('Chargement du tableau impossible :', error);
+            tbody.replaceChildren();
+            showBlock('error');
+        }
+    }
+
+    /** Change les filtres (page ramenée à 1) et met l'URL à jour. */
+    function setFilters(next) {
+        state.filters = { ...next };
+        state.page = 1;
+        syncInputs();
+        writeUrlFilters(state.filters);
+        load();
+    }
+
+    /** Réinitialise les filtres et recharge. */
+    function reset() {
+        setFilters({});
+    }
+
+    // Formulaire de filtres : soumission et changement
+    if (filterForm) {
+        filterForm.addEventListener('submit', event => {
+            event.preventDefault();
+            setFilters(collectFilters());
+        });
+
+        filterForm.addEventListener('change', event => {
+            if (event.target.matches('[data-filter]')) {
+                setFilters(collectFilters());
+            }
+        });
+    }
+
+    // Boutons « Réinitialiser » (état vide) et « Réessayer » (erreur)
+    document.querySelectorAll('[data-table-reset]').forEach(button => {
+        button.addEventListener('click', reset);
+    });
+
+    document.querySelectorAll('[data-table-retry]').forEach(button => {
+        button.addEventListener('click', load);
+    });
+
+    // État initial : filtres passés en configuration ou lus dans l'URL
+    syncInputs();
+    load();
+
+    return {
+        reload: load,
+        setFilters: setFilters,
+        reset: reset,
+        getState: () => ({ page: state.page, filters: { ...state.filters } })
+    };
+}
+
+/**
+ * Remplit un <select> d'options textuelles.
+ * @param {HTMLSelectElement} select
+ * @param {Array<{value: string, label: string}>} options
+ * @param {string} placeholder - Libellé de l'option vide (facultatif)
+ */
+function fillSelect(select, options, placeholder) {
+    if (!select) return;
+
+    select.replaceChildren();
+
+    if (placeholder !== undefined) {
+        const empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = placeholder;
+        select.appendChild(empty);
+    }
+
+    options.forEach(option => {
+        const el = document.createElement('option');
+        el.value = String(option.value);
+        el.textContent = option.label;
+        select.appendChild(el);
+    });
+}

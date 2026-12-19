@@ -26,8 +26,13 @@
     // Sous-titre de la barre du haut : secteur de l'utilisateur s'il en a un
     $pageSubtitle = 'Gestion des collectes'.($sectorName ? ' · '.$sectorName : '');
 
-    // Titre de la page (les vues fournissent @section('title'))
-    $pageTitle = trim($__env->yieldContent('title')) ?: 'Tableau de bord';
+    // Titre de la page (les vues fournissent @section('title')).
+    // Attention : Blade échappe DÉJÀ la valeur passée à @section('title', $value)
+    // (Factory::startSection applique e()). On décode donc une fois ici, puis
+    // l'affichage ré-échappe : sans cela « Journal d'audit » s'affichait
+    // « Journal d&#039;audit » (double échappement).
+    $pageTitle = trim(strip_tags($__env->yieldContent('title')));
+    $pageTitle = html_entity_decode($pageTitle, ENT_QUOTES, 'UTF-8') ?: 'Tableau de bord';
 @endphp
 <!DOCTYPE html>
 <html lang="fr">

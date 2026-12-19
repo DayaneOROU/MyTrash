@@ -14,42 +14,54 @@
  * -------------------------------------------------------------------------- */
 /* Inter — latin-ext */
 @font-face {
-    font-family: 'Inter';
+    font-family: "Inter";
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url('../vendor/fonts/inter-var-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url("../vendor/fonts/inter-var-latin-ext.woff2") format("woff2");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Inter — latin */
 @font-face {
-    font-family: 'Inter';
+    font-family: "Inter";
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url('../vendor/fonts/inter-var-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url("../vendor/fonts/inter-var-latin.woff2") format("woff2");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Fraunces — latin-ext */
 @font-face {
-    font-family: 'Fraunces';
+    font-family: "Fraunces";
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
-    src: url('../vendor/fonts/fraunces-var-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url("../vendor/fonts/fraunces-var-latin-ext.woff2") format("woff2");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Fraunces — latin */
 @font-face {
-    font-family: 'Fraunces';
+    font-family: "Fraunces";
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
-    src: url('../vendor/fonts/fraunces-var-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url("../vendor/fonts/fraunces-var-latin.woff2") format("woff2");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* --------------------------------------------------------------------------
@@ -57,19 +69,19 @@
  * -------------------------------------------------------------------------- */
 :root {
     /* Palette MyTrash */
-    --mt-deep: #14532D;        /* vert profond : actifs, bannière, boutons */
-    --mt-vivid: #16A34A;       /* vert vif : succès, ramassé */
-    --mt-orange: #EA580C;      /* orange : en attente */
-    --mt-red: #DC2626;         /* rouge : badge de compteur uniquement */
-    --mt-grey: #6B7280;        /* gris : annulé, texte secondaire */
-    --mt-ink: #111827;         /* encre : texte principal */
-    --mt-page: #F4F6F3;        /* fond de page */
-    --mt-card: #FFFFFF;        /* fond des cartes */
-    --mt-line: #DCE3DC;        /* bordure 1 px */
-    --mt-hover: #E7EEE8;       /* survol des items de menu */
-    --mt-head: #EEF2EE;        /* en-tête de tableau */
-    --mt-track: #E3E8E3;       /* piste des barres de progression */
-    --mt-soft: #F1F4F1;        /* aplat neutre (états vides) */
+    --mt-deep: #14532d; /* vert profond : actifs, bannière, boutons */
+    --mt-vivid: #16a34a; /* vert vif : succès, ramassé */
+    --mt-orange: #ea580c; /* orange : en attente */
+    --mt-red: #dc2626; /* rouge : badge de compteur uniquement */
+    --mt-grey: #6b7280; /* gris : annulé, texte secondaire */
+    --mt-ink: #111827; /* encre : texte principal */
+    --mt-page: #f4f6f3; /* fond de page */
+    --mt-card: #ffffff; /* fond des cartes */
+    --mt-line: #dce3dc; /* bordure 1 px */
+    --mt-hover: #e7eee8; /* survol des items de menu */
+    --mt-head: #eef2ee; /* en-tête de tableau */
+    --mt-track: #e3e8e3; /* piste des barres de progression */
+    --mt-soft: #f1f4f1; /* aplat neutre (états vides) */
 
     /* Formes */
     --mt-radius: 14px;
@@ -80,22 +92,23 @@
     --mt-sidebar-w-collapsed: 76px;
 
     /* Ombres : opaques, très légères, sans flou étalé */
-    --mt-shadow: 0 1px 2px #E3E8E3;
+    --mt-shadow: 0 1px 2px #e3e8e3;
 
     /* Typographie */
-    --mt-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    --mt-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --mt-sans:
+        "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mt-serif: "Fraunces", Georgia, "Times New Roman", serif;
 
     /* Variables Tabler réécrites pour que ses composants (boutons, liens,
        modales, formulaires) prennent la palette MyTrash. */
-    --tblr-primary: #14532D;
+    --tblr-primary: #14532d;
     --tblr-primary-rgb: 20, 83, 45;
-    --tblr-primary-darken: #0F3D21;
-    --tblr-link-color: #14532D;
-    --tblr-link-hover-color: #0F3D21;
-    --tblr-body-bg: #F4F6F3;
+    --tblr-primary-darken: #0f3d21;
+    --tblr-link-color: #14532d;
+    --tblr-link-hover-color: #0f3d21;
+    --tblr-body-bg: #f4f6f3;
     --tblr-body-color: #111827;
-    --tblr-border-color: #DCE3DC;
+    --tblr-border-color: #dce3dc;
     --tblr-border-radius: 10px;
     --tblr-font-sans-serif: var(--mt-sans);
 }
@@ -112,7 +125,12 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: var(--mt-serif);
     font-weight: 600;
     color: var(--mt-ink);
@@ -162,7 +180,9 @@ a {
     overflow-y: auto;
     overflow-x: hidden;
     /* Le repli animé évite le saut visuel du contenu */
-    transition: width 0.16s ease, flex-basis 0.16s ease;
+    transition:
+        width 0.16s ease,
+        flex-basis 0.16s ease;
 }
 
 .mt-main {
@@ -178,6 +198,8 @@ a {
     padding: 22px 26px 34px;
     width: 100%;
     max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* --------------------------------------------------------------------------
@@ -198,7 +220,7 @@ a {
     flex: 0 0 36px;
     border-radius: var(--mt-radius-sm);
     background-color: var(--mt-deep);
-    color: #FFFFFF;
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,7 +281,9 @@ a {
     font-weight: 500;
     text-decoration: none;
     background-color: var(--mt-card);
-    transition: background-color 0.12s ease, color 0.12s ease;
+    transition:
+        background-color 0.12s ease,
+        color 0.12s ease;
 }
 
 .mt-nav-link:hover,
@@ -288,13 +312,13 @@ a {
 /* Item actif : pastille pleine vert profond, texte et icône blancs */
 .mt-nav-link.is-active {
     background-color: var(--mt-deep);
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 600;
     box-shadow: var(--mt-shadow);
 }
 
 .mt-nav-link.is-active .mt-nav-icon {
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* Pied de sidebar : profil et déconnexion */
@@ -474,7 +498,7 @@ a {
     border: 1px solid var(--mt-deep);
     border-radius: var(--mt-radius-sm);
     background-color: var(--mt-deep);
-    color: #FFFFFF;
+    color: #ffffff;
     font-family: var(--mt-sans);
     font-size: 14px;
     font-weight: 600;
@@ -484,9 +508,9 @@ a {
 }
 
 .mt-btn-primary:hover {
-    background-color: #0F3D21;
-    border-color: #0F3D21;
-    color: #FFFFFF;
+    background-color: #0f3d21;
+    border-color: #0f3d21;
+    color: #ffffff;
 }
 
 /* Cloche de notifications */
@@ -522,7 +546,7 @@ a {
     padding: 0 5px;
     border-radius: 999px;
     background-color: var(--mt-red);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
@@ -546,7 +570,7 @@ a {
     flex: 0 0 38px;
     border-radius: 50%;
     background-color: var(--mt-deep);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -577,7 +601,7 @@ a {
     background-color: var(--mt-deep);
     border-radius: 16px;
     padding: 22px 26px;
-    color: #FFFFFF;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -591,7 +615,7 @@ a {
     gap: 6px;
     padding: 4px 12px;
     border-radius: 999px;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     color: var(--mt-deep);
     font-size: 13px;
     font-weight: 600;
@@ -604,13 +628,13 @@ a {
     font-size: 26px;
     font-weight: 600;
     line-height: 1.2;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .mt-banner-text {
     margin: 6px 0 0;
     font-size: 14px;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .mt-banner-text strong {
@@ -620,7 +644,7 @@ a {
 .mt-banner-icon {
     font-size: 54px;
     line-height: 1;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -642,7 +666,7 @@ a {
 
 /* Carte « En attente » : filet orange à gauche et chiffre orange */
 .mt-stat.is-pending {
-    border-left: 4px solid var(--mt-orange);
+
 }
 
 .mt-stat-top {
@@ -777,7 +801,7 @@ a {
 }
 
 .mt-table tbody tr:hover td {
-    background-color: #FAFBFA;
+    background-color: #fafbfa;
 }
 
 .mt-table .is-num {
@@ -799,7 +823,7 @@ a {
     font-size: 12px;
     font-weight: 600;
     line-height: 1.5;
-    color: #FFFFFF;
+    color: #ffffff;
     white-space: nowrap;
     background-color: var(--mt-grey);
 }
@@ -823,7 +847,7 @@ a {
     border-radius: var(--mt-radius-xs);
     font-size: 12px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: #ffffff;
     white-space: nowrap;
 }
 
@@ -879,18 +903,19 @@ a {
  * -------------------------------------------------------------------------- */
 /* Squelette : pulsation d'aplats opaques (aucun dégradé) */
 .skeleton-loading {
-    background-color: #E9EEE9;
+    background-color: #e9eee9;
     border-radius: 6px;
     animation: mytrash-skeleton 1.4s ease-in-out infinite;
 }
 
 @keyframes mytrash-skeleton {
-    0%, 100% {
-        background-color: #E9EEE9;
+    0%,
+    100% {
+        background-color: #e9eee9;
     }
 
     50% {
-        background-color: #DCE3DC;
+        background-color: #dce3dc;
     }
 }
 
@@ -938,7 +963,6 @@ a {
     font-size: 18px;
 }
 
-
 /* Zone réservée (aperçu de carte, courbe indisponible) */
 .mt-placeholder {
     display: flex;
@@ -976,7 +1000,7 @@ a {
     border-radius: var(--mt-radius-xs);
     font-size: 12px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: #ffffff;
     white-space: nowrap;
     background-color: var(--mt-grey);
 }
@@ -986,7 +1010,7 @@ a {
 }
 
 .badge-role-admin {
-    background-color: #1F6B3B;
+    background-color: #1f6b3b;
 }
 
 .badge-role-collector {
@@ -1106,7 +1130,7 @@ a {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 2px solid #FFFFFF;
+    border: 2px solid #ffffff;
     box-shadow: 0 0 0 1px var(--mt-grey);
 }
 
@@ -1212,7 +1236,7 @@ a {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--mt-deep);
-    box-shadow: 0 0 0 3px #E7EEE8;
+    box-shadow: 0 0 0 3px #e7eee8;
 }
 
 /* Alertes : aplats opaques, bordure gauche colorée */
@@ -1265,7 +1289,7 @@ a {
 .page-item.active .page-link {
     background-color: var(--mt-deep);
     border-color: var(--mt-deep);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -1352,4 +1376,241 @@ a {
     color: var(--mt-grey);
     border-top: 1px solid var(--mt-line);
     background-color: var(--mt-card);
+}
+
+/* --------------------------------------------------------------------------
+ * 20. Composants des pages de liste (filtres, détail, actions, pagination)
+ *     Aplats opaques uniquement, texte 13 px minimum.
+ * -------------------------------------------------------------------------- */
+
+/* Barre de filtres d'un panneau */
+.mt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--mt-line);
+    background-color: var(--mt-card);
+}
+
+.mt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 150px;
+}
+
+.mt-field-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mt-grey);
+}
+
+.mt-field input,
+.mt-field select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 13.5px;
+}
+
+.mt-field input:focus,
+.mt-field select:focus {
+    border-color: var(--mt-deep);
+    outline: 2px solid var(--mt-hover);
+    outline-offset: 0;
+}
+
+.mt-toolbar-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* Boutons secondaires bordés et boutons d'action */
+.mt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease;
+}
+
+.mt-btn:hover {
+    background-color: var(--mt-hover);
+}
+
+.mt-btn:disabled {
+    cursor: default;
+    color: var(--mt-grey);
+    background-color: var(--mt-soft);
+}
+
+.mt-btn.is-primary {
+    background-color: var(--mt-deep);
+    border-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.mt-btn.is-primary:hover {
+    background-color: #0F3D21;
+    border-color: #0F3D21;
+}
+
+.mt-btn.is-danger {
+    border-color: var(--mt-red);
+    color: var(--mt-red);
+}
+
+.mt-btn.is-danger:hover {
+    background-color: var(--mt-red);
+    color: #FFFFFF;
+}
+
+.mt-btn.is-small {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 13px;
+}
+
+/* Colonne d'actions dans un tableau */
+.mt-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* Ligne de squelette dans un tableau */
+.mt-skeleton-row td {
+    padding: 12px 18px;
+}
+
+/* Liste libellé / valeur (détails en modale) */
+.mt-detail-row {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mt-line);
+    font-size: 13.5px;
+}
+
+.mt-detail-row:last-child {
+    border-bottom: 0;
+}
+
+.mt-detail-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mt-grey);
+}
+
+.mt-detail-value {
+    color: var(--mt-ink);
+    word-break: break-word;
+}
+
+.mt-detail-value.is-muted {
+    color: var(--mt-grey);
+}
+
+/* Bloc JSON du journal d'audit (lecture seule) */
+.mt-pre {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-soft);
+    color: var(--mt-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow: auto;
+}
+
+/* Pagination alignée sur le thème */
+.mt-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--mt-line);
+}
+
+.mt-pagination .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mt-pagination .page-link,
+a.mt-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--mt-line);
+    border-radius: 8px;
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.mt-pagination .page-item.active .page-link {
+    background-color: var(--mt-deep);
+    border-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.mt-pagination .page-item.disabled .page-link {
+    color: var(--mt-grey);
+    background-color: var(--mt-soft);
+}
+
+/* Mini-carte des secteurs (Leaflet déjà présent en phase D1) */
+.mt-mini-map {
+    width: 100%;
+    height: 240px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-md);
+    z-index: 0;
+}
+
+/* Message d'aide sous un champ de formulaire */
+.mt-hint {
+    font-size: 13px;
+    color: var(--mt-grey);
 }
