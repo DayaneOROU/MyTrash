@@ -1614,3 +1614,202 @@ a.mt-page-link {
     font-size: 13px;
     color: var(--mt-grey);
 }
+
+/* --------------------------------------------------------------------------
+ * 21. Page Carte plein cadre et mini-carte du tableau de bord
+ *     Le masque hors périmètre est géré par Leaflet (SVG), pas par ce fichier.
+ * -------------------------------------------------------------------------- */
+
+/* La page Carte occupe exactement la hauteur disponible : pas de scroll de page,
+   pas de pied de page, aucun retrait autour de la carte. */
+body.mt-page-map {
+    overflow: hidden;
+}
+
+body.mt-page-map .mt-main {
+    height: 100vh;
+    overflow: hidden;
+}
+
+body.mt-page-map .mt-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+}
+
+body.mt-page-map .mt-footer {
+    display: none;
+}
+
+/* Cadre de la carte */
+.mt-map-page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.mt-map-canvas {
+    position: absolute;
+    inset: 0;
+    background-color: var(--mt-track);
+}
+
+/* Commandes flottantes : au-dessus des panneaux Leaflet (z-index Leaflet = 1000) */
+.mt-map-controls {
+    position: absolute;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    max-width: calc(100% - 28px);
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius);
+    box-shadow: 0 1px 2px var(--mt-track);
+}
+
+.mt-map-controls-top {
+    top: 14px;
+    left: 14px;
+}
+
+.mt-map-controls-bottom {
+    bottom: 14px;
+    left: 14px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.mt-map-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 170px;
+}
+
+.mt-map-field select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 13.5px;
+}
+
+.mt-map-field select:focus {
+    border-color: var(--mt-deep);
+    outline: 2px solid var(--mt-hover);
+    outline-offset: 0;
+}
+
+.mt-map-sector-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mt-ink);
+}
+
+.mt-map-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mt-ink);
+    padding-left: 2px;
+}
+
+/* Indicateur de chargement discret, en bas à droite */
+.mt-map-status {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 1100;
+    padding: 7px 12px;
+    border: 1px solid var(--mt-line);
+    border-radius: 999px;
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 13px;
+    box-shadow: 0 1px 2px var(--mt-track);
+}
+
+/* Message d'erreur centré en haut, avec « Réessayer » */
+.mt-map-error {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1110;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-left: 4px solid var(--mt-red);
+    border-radius: var(--mt-radius);
+    color: var(--mt-ink);
+    font-size: 13.5px;
+    box-shadow: 0 1px 2px var(--mt-track);
+}
+
+.mt-map-error .ti {
+    color: var(--mt-red);
+    font-size: 18px;
+}
+
+/* Mini-carte du tableau de bord */
+.mt-mini-map-wrap {
+    position: relative;
+}
+
+.mt-mini-map-canvas {
+    width: 100%;
+    height: 300px;
+    background-color: var(--mt-track);
+}
+
+.mt-mini-map-status {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 5;
+    padding: 4px 10px;
+    border: 1px solid var(--mt-line);
+    border-radius: 999px;
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-size: 13px;
+}
+
+@media (max-width: 991.98px) {
+    /* Commandes compactes sur une seule ligne, défilante si nécessaire */
+    .mt-map-controls {
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: var(--mt-radius-md);
+    }
+
+    .mt-map-controls-top {
+        right: 14px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .mt-map-field {
+        min-width: 140px;
+    }
+
+    .mt-map-controls-bottom {
+        right: 14px;
+        max-width: calc(100% - 28px);
+    }
+
+    .mt-map-status {
+        bottom: 64px;
+    }
+}

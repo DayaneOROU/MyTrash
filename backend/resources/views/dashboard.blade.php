@@ -11,6 +11,9 @@
 
 @section("content")
 
+    {{-- Feuille de style Leaflet (mini-carte du panneau « Carte du secteur ») --}}
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+
     {{-- Message d'erreur global si une requête échoue --}}
     <div id="dashboard-error" class="mt-alert d-none mb-4" role="alert">
         <i class="ti ti-alert-triangle" aria-hidden="true"></i>
@@ -114,17 +117,19 @@
 
         {{-- Colonne latérale : carte du secteur et série des 7 jours --}}
         <div class="col-12 col-xl-4 d-flex flex-column gap-4">
-            {{-- Carte du secteur : pas d'endpoint dédié côté API, simple renvoi vers /admin/map --}}
+            {{-- Mini-carte : mêmes polygones, masque et marqueurs que la page Carte,
+                 via le module partagé public/js/mt-map.js --}}
             <section class="mt-panel">
                 <div class="mt-panel-head">
                     <h3 class="mt-panel-title">Carte du secteur</h3>
                     <a href="{{ route('admin.map.page') }}" class="mt-panel-link">Agrandir</a>
                 </div>
-                <div class="mt-panel-body">
-                    <div class="mt-placeholder">
-                        <i class="ti ti-map-2" aria-hidden="true"></i>
-                        <strong>Carte interactive</strong>
-                        <span>Les ménages géolocalisés s'affichent sur la page Carte.</span>
+                <div class="mt-panel-body is-flush">
+                    <div class="mt-mini-map-wrap">
+                        <div id="dashboard-map"
+                             class="mt-mini-map-canvas"
+                             aria-label="Carte des ménages géolocalisés"></div>
+                        <div id="dashboard-map-status" class="mt-mini-map-status">Chargement de la carte…</div>
                     </div>
                 </div>
             </section>
@@ -416,4 +421,10 @@
             }
         }
     </script>
+
+    {{-- Leaflet puis le module de carte partagé : la mini-carte utilise exactement
+         le même rendu (masque, trous, marqueurs) que la page Carte. --}}
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+    <script src="{{ asset('js/mt-map.js') }}"></script>
+    <script src="{{ asset('js/pages/dashboard-map.js') }}"></script>
 @endsection

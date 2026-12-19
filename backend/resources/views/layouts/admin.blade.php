@@ -66,7 +66,8 @@
         })();
     </script>
 </head>
-<body>
+{{-- La classe de page est fournie par la vue (ex. mt-page-map pour la carte plein cadre) --}}
+<body class="@yield('body-class')">
     <div class="mt-shell">
         {{-- Sidebar fixe : visible à partir de 992 px --}}
         <aside class="mt-sidebar" id="mt-sidebar" aria-label="Navigation principale">
