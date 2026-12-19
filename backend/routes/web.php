@@ -17,7 +17,7 @@ Route::middleware(['auth', 'active', 'password.changed', 'role:super_admin,secto
 
     // Routes réservées au super_admin
     Route::middleware('role:super_admin')->group(function () {
-        Route::get('/admin/sectors', fn () => view('admin.placeholder', ['title' => 'Secteurs']))->name('admin.sectors');
+        Route::get('/admin/sectors', fn () => view('admin.sectors', ['title' => 'Secteurs']))->name('admin.sectors');
         Route::get('/admin/sector-change-requests', fn () => view('admin.sector-requests', ['title' => 'Demandes de secteur']))->name('admin.sector-change-requests');
         Route::get('/admin/audit-logs', fn () => view('admin.placeholder', ['title' => 'Journal d\'audit']))->name('admin.audit-logs');
     });
