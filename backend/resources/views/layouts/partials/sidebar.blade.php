@@ -28,10 +28,10 @@
 
 {{-- Marque : icône corbeille pleine + nom en serif --}}
 <a href="{{ route('dashboard') }}" class="mt-brand">
-    <span class="mt-brand-mark" aria-hidden="true"><i class="ti ti-trash"></i></span>
+{{-- asset() part de public/ : le fichier est donc public/images/logo.png --}}
+    <img src="{{ asset('images/logo.png') }}" alt="" width="25">
     <span class="mt-brand-text">
         <span class="mt-brand-name">MyTrash</span>
-        <span class="mt-brand-sub">Gestion des déchets</span>
     </span>
 </a>
 

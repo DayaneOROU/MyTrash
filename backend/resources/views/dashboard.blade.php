@@ -27,7 +27,9 @@
             <h2 class="mt-banner-title">Bonjour {{ $firstName }}</h2>
             <p class="mt-banner-text" id="banner-pending">Chargement des signalements en attente…</p>
         </div>
-        <span class="mt-banner-icon" aria-hidden="true"><i class="ti ti-trash"></i></span>
+        <span class="mt-banner-icon" aria-hidden="true">
+            <img src="{{ asset('images/logo_nom_white.png') }}" alt="" width="50">
+        </span>
     </section>
 
     {{-- 4 cartes de statistiques alimentées par GET /api/admin/stats --}}
