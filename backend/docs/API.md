@@ -330,6 +330,22 @@ X-RateLimit-Reset: 1797535462
 - **Distances** : entiers en mètres (`distance_m`, `distance_from_previous_m`, `total_m`).
 - **Booléens** : vrais booléens JSON (`true` / `false`).
 
+### 1.7 Jeu de données de démonstration
+
+`php artisan migrate:fresh --seed` recharge désormais un jeu de démonstration complet
+(7 secteurs de Cotonou, 241 comptes, 250 signalements sur 30 jours, 8 demandes de secteur,
+61 entrées d'audit). Détail des comptes et des volumes : [`docs/SEED.md`](SEED.md).
+
+Ce jeu de données **ne modifie aucun endpoint ni aucun champ** : il ne fait que remplir les
+tables existantes, y compris `sectors.boundary`, dont le format et l'ordre des coordonnées
+restent ceux décrits plus bas (`Polygon` GeoJSON, `[longitude, latitude]`).
+
+Les contours des 7 secteurs de démonstration sont livrés dans
+`database/data/sectors.geojson`. Ils s'appuient sur les centroïdes de quartiers issus
+d'OpenStreetMap — « © contributeurs OpenStreetMap (ODbL) »,
+<https://www.openstreetmap.org/copyright> ; les tracés eux-mêmes sont dessinés pour la démo,
+OpenStreetMap ne publiant pas de polygones pour ces quartiers.
+
 ---
 
 ## 2. Authentification (flux Flutter)
@@ -2636,6 +2652,10 @@ HTTP 200 :
 | `code` | string | oui | ≤ 20, unique |
 | `description` | string | non | ≤ 255 |
 | `boundary` | objet GeoJSON | non | `Polygon` (ou `Feature` contenant un `Polygon`) avec **au moins 3 points**, coordonnées `[longitude, latitude]` dans -180..180 / -90..90 (ordre GeoJSON, longitude en premier) |
+
+> Les 7 secteurs de démonstration illustrent ce format : anneau fermé de 16 à 24 sommets,
+> rapport aire / aire du rectangle englobant inférieur à 0,85 (aucun secteur rectangulaire).
+> Ordre à conserver côté mobile : GeoJSON = `[longitude, latitude]`, Leaflet = `[latitude, longitude]`.
 
 Le périmètre est **normalisé** en `{"type":"Polygon","coordinates":[ring]}` (une seule bague).
 Sans `boundary`, le secteur existe mais aucun ménage ne peut y être rattaché automatiquement.

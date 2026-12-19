@@ -4,56 +4,15 @@ namespace Database\Seeders;
 
 use App\Enums\Role as RoleEnum;
 use App\Models\Role;
-use App\Models\Sector;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
-    private const DEFAULT_PASSWORD = 'ChangeMe-123';
-
     public function run(): void
     {
         $this->call(RoleSeeder::class);
-
-        $centre = Sector::updateOrCreate(
-            ['code' => 'CTR-01'],
-            [
-                'name' => 'Secteur Centre',
-                'boundary' => [
-                    'type' => 'Polygon',
-                    'coordinates' => [
-                        [
-                            [2.380, 6.360],
-                            [2.400, 6.360],
-                            [2.400, 6.380],
-                            [2.380, 6.380],
-                            [2.380, 6.360],
-                        ],
-                    ],
-                ],
-            ]
-        );
-
-        $nord = Sector::updateOrCreate(
-            ['code' => 'NRD-01'],
-            [
-                'name' => 'Secteur Nord',
-                'boundary' => [
-                    'type' => 'Polygon',
-                    'coordinates' => [
-                        [
-                            [2.380, 6.380],
-                            [2.400, 6.380],
-                            [2.400, 6.400],
-                            [2.380, 6.400],
-                            [2.380, 6.380],
-                        ],
-                    ],
-                ],
-            ]
-        );
 
         $superAdminEmail = env('SUPER_ADMIN_EMAIL');
         $superAdminPassword = env('SUPER_ADMIN_PASSWORD');
@@ -70,6 +29,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // Administrateur principal : compte réel, jamais écrasé par les données de démo
         User::updateOrCreate(
             ['email' => $superAdminEmail],
             [
@@ -80,41 +40,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
-            ['email' => 'admin.centre@example.test'],
-            [
-                'name' => 'Admin Centre',
-                'password' => self::DEFAULT_PASSWORD,
-                'role_id' => $this->roleId(RoleEnum::SectorAdmin),
-                'sector_id' => $centre->id,
-                'must_change_password' => true,
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'eboueur1@example.test'],
-            [
-                'name' => 'Éboueur Centre 1',
-                'password' => self::DEFAULT_PASSWORD,
-                'role_id' => $this->roleId(RoleEnum::Collector),
-                'sector_id' => $centre->id,
-                'must_change_password' => true,
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'menage1@example.test'],
-            [
-                'name' => 'Ménage Test 1',
-                'password' => self::DEFAULT_PASSWORD,
-                'role_id' => $this->roleId(RoleEnum::Household),
-                'sector_id' => $centre->id,
-                'latitude' => 6.3703000,
-                'longitude' => 2.3912000,
-            ]
-        );
-
+        // Compte de développement personnel (ignoré en production)
         $this->call(DayaneSeeder::class);
+
+        // Données de démonstration : secteurs de Cotonou, comptes, signalements,
+        // demandes de secteur et journal d'audit (hors production uniquement).
+        $this->call(DemoDataSeeder::class);
     }
 
     private function roleId(RoleEnum $role): int
