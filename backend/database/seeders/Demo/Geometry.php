@@ -13,6 +13,20 @@ namespace Database\Seeders\Demo;
 class Geometry
 {
     /**
+     * Générateur pseudo-aléatoire dédié au tirage des positions (graine fixe).
+     * Son état est indépendant de mt_rand(), utilisé par le seeder pour les volumes.
+     */
+    private static ?\Random\Randomizer $randomizer = null;
+
+    /**
+     * Renvoie (et crée au besoin) le générateur dédié.
+     */
+    private static function randomizer(): \Random\Randomizer
+    {
+        return self::$randomizer ??= new \Random\Randomizer(new \Random\Engine\Mt19937(20260214));
+    }
+
+    /**
      * Anneau ouvert ([lng, lat]) extrait d'un `boundary` GeoJSON Polygon.
      * Le dernier point (fermeture) est retiré pour simplifier les calculs.
      *
@@ -91,12 +105,16 @@ class Geometry
     public static function randomPoint(array $ring): ?array
     {
         $bounds = self::bounds($ring);
+        $randomizer = self::randomizer();
 
         // Rejet : en moyenne quelques tirages suffisent (le ratio de remplissage
-        // des secteurs va de 0,39 à 0,82).
+        // des secteurs va de 0,39 à 0,82). Le nombre de tirages dépend de la forme
+        // du polygone : il utilise donc un générateur DÉDIÉ, pour que les volumes
+        // tirés ailleurs par le seeder (nombre de ménages, etc.) ne varient pas
+        // quand les contours changent.
         for ($attempt = 0; $attempt < 500; $attempt++) {
-            $lng = $bounds['minLng'] + mt_rand() / mt_getrandmax() * ($bounds['maxLng'] - $bounds['minLng']);
-            $lat = $bounds['minLat'] + mt_rand() / mt_getrandmax() * ($bounds['maxLat'] - $bounds['minLat']);
+            $lng = $bounds['minLng'] + $randomizer->nextFloat() * ($bounds['maxLng'] - $bounds['minLng']);
+            $lat = $bounds['minLat'] + $randomizer->nextFloat() * ($bounds['maxLat'] - $bounds['minLat']);
 
             if (self::contains($ring, $lng, $lat)) {
                 return [$lng, $lat];

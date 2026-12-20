@@ -74,15 +74,29 @@ au moment du seed**).
 - Les limites administratives des quartiers de Cotonou ne sont **pas** disponibles en polygones
   dans OpenStreetMap (Nominatim et Overpass ne renvoient que des nœuds `place=neighbourhood`).
   Les contours ont donc été **dessinés** : diagramme de Voronoï des centroïdes OSM réels des
-  quartiers, découpé dans une emprise couvrant le sud de Cotonou, puis déformé de façon
-  déterministe (les sommets partagés par deux secteurs sont déplacés à l'identique, ce qui
-  garde les limites jointives). 16 à 24 sommets par secteur, rapport aire / aire du rectangle
-  englobant de 0,39 à 0,82 (aucun rectangle).
-- Générateur (outil de développement, exécuté une seule fois) :
-  `php database/data/build_sectors_geojson.php` — il affiche les contrôles de géométrie.
+  quartiers, puis déformé de façon déterministe (les sommets partagés par deux secteurs sont
+  déplacés à l'identique, ce qui garde les limites jointives). 13 à 139 sommets par secteur,
+  rapport aire / aire du rectangle englobant de 0,40 à 0,78 (aucun rectangle).
+- **Découpe par la limite terrestre de la commune** : les cellules de Voronoï couvraient une
+  emprise rectangulaire qui débordait en mer et sur le lac Nokoué. Elles sont maintenant
+  intersectées avec la limite administrative de la commune de Cotonou
+  (`database/data/cotonou-boundary.geojson`, relation OSM **2851879**, téléchargée une fois par
+  Nominatim, 3 034 sommets). La limite est d'abord simplifiée (Douglas-Peucker, 15 m, 3 034 →
+  401 sommets) puis appliquée à **tous** les secteurs, ce qui préserve la jointure entre voisins.
+  Le plus grand morceau de chaque intersection est conservé, les trous éventuels sont comblés.
+  Surfaces retirées : Fidjrossè −33 %, Haie Vive −30 %, Cadjéhoun −4 %, Ganhi −47 %,
+  Akpakpa −32 % (dont un exclave de 0,57 km² écarté), Gbégamey −3 %, Jéricho −16 %.
+- Générateurs (outils de développement, exécutés une seule fois) :
+  `php database/data/build_sectors_geojson.php` (Voronoï puis appel de l'outil de découpe),
+  `database/data/clip_sectors_to_commune.py` (intersection exacte shapely/GEOS).
+- Le tirage des positions de comptes dans un polygone utilise un générateur pseudo-aléatoire
+  **dédié** (`Random\Engine\Mt19937`), pour que le nombre de tirages rejetés — qui dépend de la
+  forme des contours — ne modifie pas les volumes créés par le seeder.
 
-**Attribution obligatoire** : les centroïdes utilisés proviennent d'OpenStreetMap —
-« © contributeurs OpenStreetMap (ODbL) », <https://www.openstreetmap.org/copyright>.
+**Attribution obligatoire** : les centroïdes des quartiers et la limite de la commune proviennent
+ d'OpenStreetMap — « © contributeurs OpenStreetMap (ODbL) »,
+<https://www.openstreetmap.org/copyright>. La mention figure aussi dans les deux fichiers
+GeoJSON (`database/data/sectors.geojson`, `database/data/cotonou-boundary.geojson`).
 
 ## Ce que les données ne peuvent pas couvrir
 

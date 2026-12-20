@@ -360,18 +360,103 @@ foreach (SITES as $index => $site) {
     ];
 }
 
-$collection = [
-    'type' => 'FeatureCollection',
-    'attribution' => '© contributeurs OpenStreetMap (ODbL) — centroïdes des quartiers ; contours dessinés pour la démo',
-    'source_centroids' => 'Nœuds OSM place=neighbourhood (Nominatim, 2026-12-19)',
-    'features' => $features,
-];
-
+// ---------------------------------------------------------------------------
+// Découpe par la limite terrestre de la commune de Cotonou
+// ---------------------------------------------------------------------------
+// Les cellules de Voronoï ci-dessus couvrent une emprise rectangulaire qui
+// déborde en mer et sur le lac Nokoué. On les intersecte avec la limite
+// administrative de la commune (relation OSM 2851879, téléchargée une fois par
+// Nominatim dans database/data/cotonou-boundary.geojson). L'intersection de
+// polygones concaves est faite par shapely/GEOS dans un outil Python séparé :
+// Sutherland-Hodgman ne traite que le convexe et ne convient pas ici.
+$rawTarget = sys_get_temp_dir().'/mytrash_sectors_raw.json';
+$reportTarget = sys_get_temp_dir().'/mytrash_clip_report.json';
 $target = __DIR__.'/sectors.geojson';
+$communePath = __DIR__.'/cotonou-boundary.geojson';
+$clipScript = __DIR__.'/clip_sectors_to_commune.py';
+
+// Les cellules brutes sont transmises à l'outil de découpe
 file_put_contents(
-    $target,
-    json_encode($collection, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).PHP_EOL
+    $rawTarget,
+    json_encode(['features' => $features], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
 );
+
+if (! is_file($communePath)) {
+    fwrite(STDERR, "Limite de commune absente : {$communePath}\n");
+    exit(1);
+}
+
+// Appel de l'outil Python (shapely). Aucun réseau : tout est local.
+$command = implode(' ', array_map('escapeshellarg', [
+    PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3',
+    $clipScript,
+    $rawTarget,
+    $target,
+    $communePath,
+    $reportTarget,
+])).' 2>&1';
+
+exec($command, $clipOutput, $clipStatus);
+
+if ($clipStatus !== 0) {
+    fwrite(STDERR, "Échec de la découpe :\n".implode("\n", $clipOutput)."\n");
+    exit(1);
+}
+
+$clipReport = json_decode((string) file_get_contents($reportTarget), true);
+
+printf(
+    "Commune de Cotonou : %d sommets simplifiés en %d (%.3f km², tolérance %.5f°)\n\n",
+    $clipReport['commune']['vertices_before'],
+    $clipReport['commune']['vertices_after'],
+    $clipReport['commune']['area_km2_after'],
+    $clipReport['commune']['simplify_tolerance_deg']
+);
+
+// Tableau AVANT / APRÈS découpe
+printf("%-12s %4s %10s %10s %8s %8s %5s\n", 'Secteur', 'Somm', 'Aire avant', 'Aire après', 'Perte', 'Ratio', 'Trous');
+printf("%s\n", str_repeat('-', 72));
+
+foreach ($clipReport['sectors'] as $row) {
+    printf(
+        "%-12s %4d %10.3f %10.3f %7.1f%% %8.3f %5d%s\n",
+        $row['name'],
+        $row['vertices'],
+        $row['area_km2_before'],
+        $row['area_km2_after'],
+        $row['loss_pct'],
+        $row['fill_ratio'],
+        $row['holes_removed'],
+        $row['valid'] ? '' : '  INVALIDE : '.$row['validity']
+    );
+
+    foreach ($row['dropped_pieces'] as $piece) {
+        printf("             morceau écarté : %.4f km² (%.1f %%)\n", $piece['area_km2'], $piece['share_pct']);
+    }
+}
+
+printf(
+    "\nJointure : somme des aires %.4f km² = union %.4f km² (chevauchement %.6f km²)\n",
+    $clipReport['join']['sum_area_km2'],
+    $clipReport['join']['union_area_km2'],
+    $clipReport['join']['overlap_area_km2']
+);
+printf(
+    "Hors commune : %.6f km² — commune non couverte par un secteur : %.3f km²\n",
+    $clipReport['join']['outside_commune_km2'],
+    $clipReport['join']['commune_uncovered_km2']
+);
+
+// Les contrôles détaillés ci-dessous portent sur les polygones DÉCOUPÉS :
+// on relit le fichier final et on remplace les anneaux en mémoire.
+$finalCollection = json_decode((string) file_get_contents($target), true);
+$features = $finalCollection['features'];
+$rings = [];
+foreach ($features as $feature) {
+    $rings[$feature['properties']['code']] = $feature['geometry']['coordinates'][0];
+}
+
+printf("\nContrôles des polygones découpés\n");
 
 // ---------------------------------------------------------------------------
 // Contrôles
@@ -402,9 +487,12 @@ foreach ($features as $feature) {
     );
 }
 
+// L’emprise rectangulaire n’est plus la référence : les secteurs sont découpés
+// par la limite de commune. Le total est comparé à l’aire de la commune.
 $box = BOX;
 $boxArea = ($box['lng_max'] - $box['lng_min']) * ($box['lat_max'] - $box['lat_min']);
-printf("\nSomme des aires : %.9f deg² — aire de l'emprise : %.9f deg² (écart %.2e)\n", $totalArea, $boxArea, abs($totalArea - $boxArea));
+$sectorsArea = array_sum(array_map(static fn (array $row): float => $row['area_km2_after'], $clipReport['sectors']));
+printf("\nSomme des aires des secteurs : %.3f km² (commune : %.3f km²)\n", $sectorsArea, $clipReport['commune']['area_km2_after']);
 
 // Chevauchement : échantillonnage dense du pourtour de l'emprise.
 mt_srand(20260101);

@@ -35,7 +35,7 @@ class DemoDataSeeder extends Seeder
     private const LEGACY_PASSWORD = 'ChangeMe-123';
 
     /** Graine fixe : deux exécutions produisent les mêmes volumes et les mêmes choix. */
-    private const RANDOM_SEED = 20260214;
+    private const RANDOM_SEED = 20260223;
 
     /** Secteur « central » qui accueille les comptes de test historiques. */
     private const CENTRAL_CODE = 'GBG-01';
