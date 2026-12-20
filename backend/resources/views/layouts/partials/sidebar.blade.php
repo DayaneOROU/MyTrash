@@ -63,7 +63,11 @@
 
 {{-- Pied : profil et déconnexion (formulaire POST avec jeton CSRF) --}}
 <div class="mt-sidebar-foot">
-    <a href="{{ route('profile.edit') }}" class="mt-nav-link" title="Mon profil">
+    {{-- « Mon profil » prend l'état actif sur la page de profil (seule classe ajoutée) --}}
+    <a href="{{ route('profile.edit') }}"
+       class="mt-nav-link {{ request()->routeIs('profile.edit') ? 'is-active' : '' }}"
+       @if(request()->routeIs('profile.edit')) aria-current="page" @endif
+       title="Mon profil">
         <span class="mt-nav-icon"><i class="ti ti-user" aria-hidden="true"></i></span>
         <span class="mt-nav-text">Mon profil</span>
     </a>

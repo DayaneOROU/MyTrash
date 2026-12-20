@@ -1,5 +1,6 @@
 @props(['value'])
 
-<label {{ $attributes->merge(['class' => 'block font-medium text-sm text-gray-700']) }}>
+{{-- Libellé de champ : petites majuscules espacées, encre foncée (style MyTrash). --}}
+<label {{ $attributes->merge(['class' => 'mt-label']) }}>
     {{ $value ?? $slot }}
 </label>

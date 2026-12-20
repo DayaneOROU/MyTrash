@@ -1,41 +1,45 @@
 @php($user = auth()->user())
 
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">Changer le mot de passe</h2>
-        <p class="mt-1 text-sm text-gray-600">
-            Mot de passe de {{ $user->email }}. Minimum 8 caractères, avec au moins une lettre et un chiffre.
+{{--
+    Formulaire de changement de mot de passe (route PUT /password, contrôleur inchangé).
+    Les règles de complexité affichées sont celles de ChangePasswordRequest :
+    minimum 8 caractères, au moins une lettre et un chiffre, différent de l'actuel.
+--}}
+
+<form method="POST" action="{{ route('password.update') }}" class="mt-profile-form">
+    @csrf
+    @method('put')
+
+    <div class="mt-profile-field">
+        <x-input-label for="current_password" value="Mot de passe actuel" />
+        <x-text-input id="current_password" name="current_password" type="password"
+                      autocomplete="current-password" required />
+        <x-input-error :messages="$errors->get('current_password')" />
+    </div>
+
+    <div class="mt-profile-field">
+        <x-input-label for="password" value="Nouveau mot de passe" />
+        <x-text-input id="password" name="password" type="password"
+                      autocomplete="new-password" required />
+        @error('password')
+            <x-input-error :messages="$errors->get('password')" />
+        @enderror
+        <p class="mt-hint mb-0">
+            Minimum 8 caractères, avec au moins une lettre et un chiffre, différent du mot de passe actuel.
         </p>
-    </header>
+    </div>
 
-    <form method="POST" action="{{ route('password.update') }}" class="mt-6 space-y-6">
-        @csrf
-        @method('put')
+    <div class="mt-profile-field">
+        <x-input-label for="password_confirmation" value="Confirmer le nouveau mot de passe" />
+        <x-text-input id="password_confirmation" name="password_confirmation" type="password"
+                      autocomplete="new-password" required />
+        <x-input-error :messages="$errors->get('password_confirmation')" />
+    </div>
 
-        <div>
-            <x-input-label for="current_password" value="Mot de passe actuel" />
-            <x-text-input id="current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="password" value="Nouveau mot de passe" />
-            <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="password_confirmation" value="Confirmer le nouveau mot de passe" />
-            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>Enregistrer</x-primary-button>
-
-            @if (session('status') === 'password-updated')
-                <p class="text-sm text-gray-600">Enregistré.</p>
-            @endif
-        </div>
-    </form>
-</section>
+    <div class="mt-profile-actions">
+        <button type="submit" class="mt-btn-submit">Enregistrer</button>
+        <span class="mt-hint">
+            Mot de passe du compte {{ $user->email }}.
+        </span>
+    </div>
+</form>

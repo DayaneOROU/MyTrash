@@ -1933,3 +1933,442 @@ body.mt-page-map .mt-footer {
     color: var(--mt-grey);
     font-size: 13.5px;
 }
+
+/* --------------------------------------------------------------------------
+ * 24. Authentification (connexion) et pages hors panneau
+ *     Deux colonnes ≥ 992 px, bannière compacte en dessous. Aplats opaques.
+ * -------------------------------------------------------------------------- */
+.mt-auth-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--mt-page);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 14px;
+}
+
+.mt-auth {
+    display: grid;
+    grid-template-columns: 45% 55%;
+    min-height: 100vh;
+}
+
+/* --- Colonne de gauche : aplat vert profond --- */
+.mt-auth-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 44px 42px;
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+}
+
+.mt-auth-brand-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.mt-auth-brand-logo {
+    display: block;
+    width: 52px;
+    height: auto;
+}
+
+.mt-auth-brand-name {
+    margin: 0;
+    font-family: var(--mt-serif);
+    font-size: 26px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.mt-auth-brand-title {
+    margin: 0 0 10px;
+    font-family: var(--mt-serif);
+    font-size: 33px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: #FFFFFF;
+}
+
+.mt-auth-brand-text {
+    margin: 0;
+    max-width: 36ch;
+    font-size: 15px;
+    color: #FFFFFF;
+}
+
+.mt-auth-motif {
+    display: block;
+    width: 100%;
+    max-width: 430px;
+    height: auto;
+}
+
+/* --- Colonne de droite : formulaire --- */
+.mt-auth-form-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background-color: var(--mt-page);
+}
+
+.mt-auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 26px;
+    background-color: var(--mt-card);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius);
+    box-shadow: 0 1px 2px var(--mt-track);
+}
+
+.mt-auth-card-title {
+    margin: 0 0 6px;
+    font-family: var(--mt-serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--mt-ink);
+}
+
+.mt-auth-card-sub {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--mt-grey);
+}
+
+/* Champs */
+.mt-auth-field {
+    margin-bottom: 14px;
+}
+
+.mt-auth-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mt-ink);
+}
+
+.mt-auth-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 14px;
+}
+
+.mt-auth-input:focus {
+    border-color: var(--mt-deep);
+    outline: 2px solid var(--mt-hover);
+    outline-offset: 0;
+}
+
+/* Champ mot de passe avec bouton afficher / masquer */
+.mt-auth-input-wrap {
+    position: relative;
+}
+
+.mt-auth-input-wrap .mt-auth-input {
+    padding-right: 84px;
+}
+
+.mt-auth-toggle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--mt-line);
+    border-radius: 8px;
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mt-auth-toggle:hover {
+    background-color: var(--mt-hover);
+}
+
+/* Erreurs de champ : aplat rouge plein, texte blanc */
+.mt-auth-error {
+    margin: 6px 0 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: var(--mt-red);
+    color: #FFFFFF;
+    font-size: 13px;
+    list-style: none;
+}
+
+.mt-auth-error li {
+    margin: 0;
+}
+
+/* Ligne « se souvenir de moi » / lien */
+.mt-auth-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 18px;
+}
+
+.mt-auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--mt-ink);
+    cursor: pointer;
+}
+
+.mt-auth-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--mt-deep);
+}
+
+.mt-auth-submit {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--mt-deep);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-family: var(--mt-sans);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mt-auth-submit:hover {
+    background-color: #0F3D21;
+    border-color: #0F3D21;
+}
+
+.mt-auth-submit:focus-visible {
+    outline: 2px solid var(--mt-deep);
+    outline-offset: 2px;
+}
+
+/* Mentions et bandeaux */
+.mt-auth-foot {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--mt-grey);
+}
+
+.mt-auth-alert {
+    margin-bottom: 16px;
+    padding: 11px 13px;
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-orange);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.mt-auth-alert.is-success {
+    background-color: var(--mt-vivid);
+}
+
+.mt-auth-alert.is-info {
+    background-color: var(--mt-deep);
+}
+
+.mt-auth-link {
+    color: var(--mt-deep);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mt-auth-link:hover {
+    text-decoration: underline;
+}
+
+/* Bannière compacte réservée aux petits écrans */
+.mt-auth-brand-compact {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .mt-auth {
+        grid-template-columns: 1fr;
+        min-height: 100vh;
+    }
+
+    /* La colonne de gauche devient une bannière en haut */
+    .mt-auth-brand {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 18px 20px;
+    }
+
+    .mt-auth-brand-logo {
+        width: 38px;
+    }
+
+    .mt-auth-brand-name {
+        font-size: 20px;
+    }
+
+    .mt-auth-brand-title {
+        margin: 4px 0 0;
+        font-size: 19px;
+    }
+
+    .mt-auth-brand-text {
+        display: none;
+    }
+
+    .mt-auth-motif {
+        display: none;
+    }
+
+    .mt-auth-form-side {
+        align-items: flex-start;
+        padding: 20px 14px 32px;
+    }
+
+    .mt-auth-card {
+        padding: 22px 18px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * 25. Champs et boutons génériques (composants Breeze réutilisés hors panneau)
+ * -------------------------------------------------------------------------- */
+.mt-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-card);
+    color: var(--mt-ink);
+    font-family: var(--mt-sans);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.mt-input:focus {
+    border-color: var(--mt-deep);
+    outline: 2px solid var(--mt-hover);
+    outline-offset: 0;
+}
+
+.mt-input:disabled {
+    background-color: var(--mt-soft);
+    color: var(--mt-grey);
+}
+
+.mt-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mt-ink);
+}
+
+.mt-btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--mt-deep);
+    border-radius: var(--mt-radius-sm);
+    background-color: var(--mt-deep);
+    color: #FFFFFF;
+    font-family: var(--mt-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mt-btn-submit:hover {
+    background-color: #0F3D21;
+    border-color: #0F3D21;
+}
+
+.mt-btn-submit.is-secondary {
+    background-color: var(--mt-card);
+    border-color: var(--mt-line);
+    color: var(--mt-ink);
+}
+
+.mt-btn-submit.is-secondary:hover {
+    background-color: var(--mt-hover);
+}
+
+/* --------------------------------------------------------------------------
+ * 26. Page « Mon profil » (layout admin)
+ * -------------------------------------------------------------------------- */
+.mt-profile {
+    max-width: 1120px;
+}
+
+/* Bandeau orange (mot de passe à changer) ou vert (succès) : aplat plein */
+.mt-profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: var(--mt-radius-md);
+    background-color: var(--mt-orange);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.mt-profile-banner.is-success {
+    background-color: var(--mt-vivid);
+}
+
+.mt-profile-banner .ti {
+    font-size: 18px;
+}
+
+.mt-profile-field {
+    margin-bottom: 16px;
+}
+
+.mt-profile-value {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--mt-ink);
+}
+
+.mt-profile-muted {
+    color: var(--mt-grey);
+}
+
+.mt-profile-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 4px;
+}
