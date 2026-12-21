@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Routage routier HeiGIT (openrouteservice), profil driving-car.
+    'ors' => [
+        'key' => env('ORS_API_KEY'),
+        'endpoint' => env(
+            'ORS_ENDPOINT',
+            'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson'
+        ),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

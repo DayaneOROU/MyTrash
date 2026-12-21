@@ -1227,7 +1227,15 @@ Erreurs :
 
 Query params : `latitude` et `longitude` **obligatoires** (point de départ). Algorithme « plus
 proche voisin enchaîné » : à chaque étape, le signalement `pending` du secteur le plus proche du
-point courant. Les distances sont **à vol d'oiseau** (Haversine), pas routières.
+point courant. Les distances (`distance_from_previous_m`, `total_m`) restent **à vol d'oiseau**
+(Haversine) ; le **tracé routier** est fourni séparément dans `geometry` avec le champ `mode`.
+
+Tracé : `POST https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson`
+(HeiGIT / openrouteservice), clé `ORS_API_KEY` en en-tête `Authorization`, profil `driving-car`,
+limite hébergée **50 points par requête** (découpage automatique au-delà), quota Standard
+2 000 requêtes/jour et 40/minute. Budget total **10 s** ; en cas d'échec, de quota dépassé,
+de clé absente ou de dépassement du délai, la réponse passe en `mode: "approximate"` avec des
+segments droits (aucune erreur, jamais de 500). Sans étape : aucun appel externe, `geometry: []`.
 
 ```bash
 curl "http://127.0.0.1:8000/api/collector/route?latitude=6.3703&longitude=2.3912" \
@@ -1271,10 +1279,20 @@ HTTP 200 :
             }
         ],
         "count": 2,
-        "total_m": 105
+        "total_m": 105,
+        "geometry": [
+            [6.3703, 2.3912],
+            [6.37065, 2.39141],
+            [6.3712, 2.3915]
+        ],
+        "mode": "road"
     }
 }
 ```
+
+`geometry` est la liste des points du tracé, en **`[latitude, longitude]`** (convention Leaflet /
+mobile), du départ à la dernière étape. `mode` vaut `"road"` (tracé routier réel) ou
+`"approximate"` (ligne droite, chemin dégradé).
 
 
 Erreur `422` (messages FR dédiés) si la position manque :
@@ -4039,6 +4057,8 @@ Les ménages **sans coordonnées** (`latitude` ou `longitude` nulles) sont **exc
 | `steps` | `RouteStep[]` | non | étapes ordonnées ; `[]` si aucun signalement |
 | `count` | int | non | `steps.length` |
 | `total_m` | int | non | distance cumulée en mètres (à vol d'oiseau) |
+| `geometry` | `[double, double][]` | non | points `[latitude, longitude]` du tracé, du départ à la dernière étape ; `[]` sans étape |
+| `mode` | string | non | `road` (tracé routier openrouteservice) ou `approximate` (segments droits) |
 
 ### 9.17 `RouteStep`
 

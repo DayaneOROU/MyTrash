@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Services\GeoDistance;
+use App\Services\RoadRoute;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -90,11 +91,19 @@ class RouteController extends Controller
             $step++;
         }
 
+        $route = RoadRoute::forPoints(
+            (float) $data['latitude'],
+            (float) $data['longitude'],
+            array_map(fn (array $step) => [$step['latitude'], $step['longitude']], $steps)
+        );
+
         return $this->ok('Tournée calculée.', [
             'start' => ['latitude' => (float) $data['latitude'], 'longitude' => (float) $data['longitude']],
             'steps' => $steps,
             'count' => count($steps),
             'total_m' => round($totalMeters),
+            'geometry' => $route['geometry'],
+            'mode' => $route['mode'],
         ]);
     }
 }
