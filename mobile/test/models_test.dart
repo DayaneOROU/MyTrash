@@ -696,7 +696,9 @@ void main() {
         }
     ],
     "count": 2,
-    "total_m": 105
+    "total_m": 105,
+    "geometry": [[6.3703, 2.3912], [6.3712, 2.3915]],
+    "mode": "road"
 }
 '''));
       expect(route.start.latitude, 6.3703);
@@ -705,6 +707,8 @@ void main() {
       expect(route.steps.last.distanceFromPreviousM, 105);
       expect(route.count, 2);
       expect(route.totalM, 105);
+      expect(route.geometry.length, 2);
+      expect(route.mode, 'road');
     });
 
     test('fromJson accepte une tournée vide', () {
@@ -713,12 +717,50 @@ void main() {
     "start": { "latitude": 6.3703, "longitude": 2.3912 },
     "steps": [],
     "count": 0,
-    "total_m": 0
+    "total_m": 0,
+    "geometry": [],
+    "mode": "approximate"
 }
 '''));
       expect(route.steps, isEmpty);
       expect(route.count, 0);
       expect(route.totalM, 0);
+      expect(route.geometry, isEmpty);
+      expect(route.mode, 'approximate');
+    });
+
+    test('fromJson lit geometry (liste de positions) et mode', () {
+      final route = RouteResponse.fromJson(_json(r'''
+{
+    "start": { "latitude": 6.3670493, "longitude": 2.3579094 },
+    "steps": [],
+    "count": 0,
+    "total_m": 13556,
+    "geometry": [[6.367066, 2.357721], [6.36812, 2.358943], [6.37, 2.36]],
+    "mode": "road"
+}
+'''));
+      expect(route.geometry.length, 3);
+      expect(route.geometry.first, <double>[6.367066, 2.357721]);
+      expect(route.geometry.last, <double>[6.37, 2.36]);
+      expect(route.mode, 'road');
+      expect(route.totalKm, 13.556);
+    });
+
+    test('fromJson refuse une position geometry invalide', () {
+      expect(
+        () => RouteResponse.fromJson(_json(r'''
+{
+    "start": { "latitude": 6.3703, "longitude": 2.3912 },
+    "steps": [],
+    "count": 0,
+    "total_m": 0,
+    "geometry": [[6.3703, 2.3912], [6.3712]],
+    "mode": "approximate"
+}
+''')),
+        throwsA(isA<ModelFormatException>()),
+      );
     });
   });
 
