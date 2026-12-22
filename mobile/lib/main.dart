@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
+import 'features/profile/change_password_screen.dart';
+import 'features/shell/admin_shell.dart';
+import 'features/shell/collector_shell.dart';
+import 'features/shell/household_shell.dart';
+import 'models/user.dart';
+import 'models/user_role.dart';
 import 'core/network/api_client.dart';
 import 'core/network/token_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -56,21 +61,7 @@ class AuthGate extends StatelessWidget {
         body: Center(child: CircularProgressIndicator()),
       ),
       AuthStatus.signedOut => const LoginScreen(),
-      AuthStatus.signedIn => Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Bienvenue ${auth.user!.name}'),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: auth.logout,
-                child: const Text('Se déconnecter'),
-              ),
-            ],
-          ),
-        ),
-      ),
+      AuthStatus.signedIn => _home(auth.user!),
       AuthStatus.offline => Scaffold(
         body: Center(
           child: Column(
@@ -86,6 +77,19 @@ class AuthGate extends StatelessWidget {
           ),
         ),
       ),
+    };
+  }
+
+  Widget _home(User user) {
+    if (user.mustChangePassword) {
+      return const ChangePasswordScreen(forced: true);
+    }
+
+    return switch (user.role) {
+      UserRole.household => const HouseholdShell(),
+      UserRole.collector => const CollectorShell(),
+      UserRole.sectorAdmin => const AdminShell(),
+      UserRole.superAdmin => const LoginScreen(),
     };
   }
 }

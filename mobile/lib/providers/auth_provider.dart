@@ -48,6 +48,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshUser() async {
+    try {
+      user = await _service.me();
+      notifyListeners();
+    } on ApiException catch (_) {}
+  }
+
   Future<void> login(String email, String password) => _run(() async {
     final auth = await _service.login(email, password);
     await _accept(auth.user);
