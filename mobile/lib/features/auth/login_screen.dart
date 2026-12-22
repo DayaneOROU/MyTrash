@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'register_screen.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,6 +24,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     context.read<AuthProvider>().login(_email.text.trim(), _password.text);
+  }
+
+  Future<void> _openRegister() async {
+    final auth = context.read<AuthProvider>();
+    auth.clearError();
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
+    auth.clearError();
   }
 
   @override
@@ -55,6 +64,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 FilledButton(
                   onPressed: auth.busy ? null : _submit,
                   child: Text(auth.busy ? 'Connexion…' : 'Se connecter'),
+                ),
+
+                TextButton(
+                  onPressed: auth.busy ? null : _openRegister,
+                  child: const Text('Créer un compte'),
                 ),
               ],
             ),
