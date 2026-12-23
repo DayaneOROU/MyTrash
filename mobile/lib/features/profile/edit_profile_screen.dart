@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
 import 'profile_service.dart';
@@ -17,8 +19,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _addressNoteController = TextEditingController();
-  final _service = ProfileService();
   bool _isSaving = false;
+  String? _error;
+  Map<String, List<String>> _fieldErrors = {};
 
   @override
   void initState() {
@@ -37,28 +40,59 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+  String? _firstError(String field) {
+    final list = _fieldErrors[field];
+    return (list == null || list.isEmpty) ? null : list.first;
+  }
 
-    final user = context.read<AuthProvider>().user;
-    setState(() => _isSaving = true);
+  void _clearErrors(String _) {
+    if (_error != null || _fieldErrors.isNotEmpty) {
+      setState(() {
+        _error = null;
+        _fieldErrors = {};
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+
+    final auth = context.read<AuthProvider>();
+    final service = ProfileService(context.read<ApiClient>());
+    final isHousehold = auth.user?.role == UserRole.household;
+    final phone = _phoneController.text.trim();
+    final addressNote = _addressNoteController.text.trim();
+
+    setState(() {
+      _isSaving = true;
+      _error = null;
+      _fieldErrors = {};
+    });
+
     try {
-      await _service.update(
+      await service.update(
         name: _nameController.text.trim(),
-        phone: _phoneController.text.trim().isEmpty
-            ? null
-            : _phoneController.text.trim(),
-        addressNote:
-            user?.role == UserRole.household &&
-                _addressNoteController.text.trim().isNotEmpty
-            ? _addressNoteController.text.trim()
-            : null,
+        phone: phone.isEmpty ? null : phone,
+        addressNote: isHousehold && addressNote.isNotEmpty ? addressNote : null,
+        includeAddressNote: isHousehold,
       );
-    } on UnimplementedError {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Bientôt disponible.')));
-      }
+      await auth.refreshUser();
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Profil mis à jour.')),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _fieldErrors = e.fieldErrors;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = 'Une erreur inattendue est survenue.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -76,11 +110,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: [
             TextFormField(
               controller: _nameController,
+              enabled: !_isSaving,
+              maxLength: 255,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              onChanged: _clearErrors,
+              decoration: InputDecoration(
                 labelText: 'Nom',
-                prefixIcon: Icon(Icons.person_outline),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.person_outline),
+                errorText: _firstError('name'),
+                border: const OutlineInputBorder(),
               ),
               validator: (value) => value == null || value.trim().isEmpty
                   ? 'Saisissez votre nom.'
@@ -89,24 +127,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
+              enabled: !_isSaving,
+              maxLength: 30,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
+              onChanged: _clearErrors,
+              decoration: InputDecoration(
                 labelText: 'Téléphone',
-                prefixIcon: Icon(Icons.phone_outlined),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.phone_outlined),
+                errorText: _firstError('phone'),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (user?.role == UserRole.household) ...[
               const SizedBox(height: 16),
               TextFormField(
                 controller: _addressNoteController,
+                enabled: !_isSaving,
+                maxLength: 255,
                 maxLines: 3,
-                decoration: const InputDecoration(
+                onChanged: _clearErrors,
+                decoration: InputDecoration(
                   labelText: "Repère d'adresse",
-                  prefixIcon: Icon(Icons.notes_outlined),
+                  prefixIcon: const Icon(Icons.notes_outlined),
                   alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
+                  errorText: _firstError('address_note'),
+                  border: const OutlineInputBorder(),
                 ),
+              ),
+            ],
+            if (_error != null && _fieldErrors.isEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
             const SizedBox(height: 24),

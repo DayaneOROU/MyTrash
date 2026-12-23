@@ -1,11 +1,24 @@
+import '../../core/network/api_client.dart';
+import '../../models/json_utils.dart';
+import '../../models/user.dart';
+
 class ProfileService {
-  Future<void> update({
+  ProfileService(this._api);
+  final ApiClient _api;
+
+  Future<User> update({
     required String name,
     String? phone,
     String? addressNote,
+    bool includeAddressNote = false,
   }) async {
-    throw UnimplementedError(
-      'La modification du profil sera disponible prochainement.',
-    );
+    final data = <String, dynamic>{
+      'name': name,
+      'phone': phone,
+      if (includeAddressNote) 'address_note': addressNote,
+    };
+    final body =
+        await _api.patch('/auth/me', data: data) as Map<String, dynamic>;
+    return readObject<User>(body, 'user', User.fromJson);
   }
 }
