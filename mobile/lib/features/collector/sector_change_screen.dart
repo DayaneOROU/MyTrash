@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/network/api_client.dart';
 import '../../core/state/load_state.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../models/sector_change_request.dart';
@@ -70,7 +71,8 @@ class _SectorChangeView extends StatelessWidget {
             const SizedBox(height: 24),
             Text('Historique', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            if (provider.requests.isEmpty) const Text('Aucune demande'),
+            if (provider.requests.isEmpty)
+              const EmptyView('Aucune demande de changement'),
             for (final request in provider.requests)
               _RequestTile(request: request),
             if (provider.meta?.hasNextPage ?? false)

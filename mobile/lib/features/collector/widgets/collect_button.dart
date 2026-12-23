@@ -66,7 +66,7 @@ class _CollectButtonState extends State<CollectButton> {
     }
 
     messenger.showSnackBar(SnackBar(content: Text(message)));
-    if (mounted) setState(() => _busy = false);
+    if (!changed && mounted) setState(() => _busy = false);
     if (changed) widget.onChanged();
   }
 

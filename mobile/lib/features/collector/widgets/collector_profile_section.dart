@@ -56,7 +56,17 @@ class _CollectorProfileSectionState extends State<CollectorProfileSection> {
               return const Text('Chargement…');
             }
             if (snapshot.hasError) {
-              return const Text('Dernière demande indisponible');
+              return Row(
+                children: [
+                  const Expanded(
+                    child: Text('Dernière demande indisponible'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _lastRequest = _load()),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              );
             }
             final request = snapshot.data;
             if (request == null) return const SizedBox.shrink();

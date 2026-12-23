@@ -41,9 +41,14 @@ class _CollectorReportsView extends StatelessWidget {
             ? LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: SizedBox(
-                    height: constraints.maxHeight,
-                    child: const EmptyView('Rien à collecter'),
+                  child: Column(
+                    children: [
+                      _summary(context, provider),
+                      SizedBox(
+                        height: constraints.maxHeight,
+                        child: const EmptyView('Rien à collecter'),
+                      ),
+                    ],
                   ),
                 ),
               )
@@ -52,8 +57,19 @@ class _CollectorReportsView extends StatelessWidget {
     };
   }
 
+  Widget _summary(BuildContext context, CollectorReportsProvider provider) {
+    final sector =
+        context.watch<AuthProvider>().user?.sector?.name ?? 'Secteur inconnu';
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Text(
+        '${provider.meta?.total ?? provider.items.length} poubelles pleines — $sector',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    );
+  }
+
   Widget _list(BuildContext context, CollectorReportsProvider provider) {
-    final sector = context.watch<AuthProvider>().user?.sector?.name ?? '';
     final count = provider.items.length;
     final hasNext = provider.meta?.hasNextPage ?? false;
 
@@ -62,15 +78,7 @@ class _CollectorReportsView extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       itemCount: count + (hasNext ? 2 : 1),
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              '${provider.meta?.total ?? count} poubelles pleines — $sector',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          );
-        }
+        if (index == 0) return _summary(context, provider);
         if (index <= count) {
           final report = provider.items[index - 1];
           return ReportTile(

@@ -20,25 +20,31 @@ class SectorChangeProvider extends ChangeNotifier {
   bool loadingMore = false;
 
   int _page = 1;
+  int _request = 0;
 
   bool get hasPending => requests.any((r) => r.isPending);
 
-  Future<void> load() async {
-    state = LoadState.loading;
+  Future<void> load({bool silent = false}) async {
+    final request = ++_request;
+    if (!silent) state = LoadState.loading;
     error = null;
+    loadingMore = false;
     notifyListeners();
     try {
       final loadedSectors = await _service.sectors();
       final result = await _service.sectorRequests(1);
+      if (request != _request) return;
       sectors = loadedSectors;
       requests = result.items;
       meta = result.meta;
       _page = 1;
       state = LoadState.ready;
     } on ApiException catch (e) {
+      if (request != _request) return;
       error = e.message;
       state = LoadState.error;
     } catch (_) {
+      if (request != _request) return;
       error = 'Une erreur inattendue est survenue.';
       state = LoadState.error;
     }
@@ -47,11 +53,16 @@ class SectorChangeProvider extends ChangeNotifier {
 
   Future<String?> loadMore() async {
     if (loadingMore || !(meta?.hasNextPage ?? false)) return null;
+    final request = _request;
     loadingMore = true;
     notifyListeners();
     String? failure;
     try {
       final result = await _service.sectorRequests(_page + 1);
+      if (request != _request) {
+        loadingMore = false;
+        return null;
+      }
       requests = [...requests, ...result.items];
       meta = result.meta;
       _page++;
@@ -83,7 +94,7 @@ class SectorChangeProvider extends ChangeNotifier {
     }
     sending = false;
     if (reload) {
-      await load();
+      await load(silent: true);
     } else {
       notifyListeners();
     }
