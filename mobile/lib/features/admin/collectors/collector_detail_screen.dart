@@ -21,6 +21,8 @@ class CollectorDetailScreen extends StatefulWidget {
 }
 
 class _CollectorDetailScreenState extends State<CollectorDetailScreen> {
+  final _formKey = GlobalKey<FormState>();
+
   late final _service = CollectorsService(context.read<ApiClient>());
   AdminUser? _user;
   String? _error;
@@ -120,21 +122,28 @@ class _CollectorDetailScreenState extends State<CollectorDetailScreen> {
       context: context,
       builder: (dialog) => AlertDialog(
         title: const Text('Modifier'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              initialValue: name,
-              onChanged: (v) => name = v,
-              decoration: const InputDecoration(labelText: 'Nom'),
-            ),
-            TextFormField(
-              initialValue: phone,
-              onChanged: (v) => phone = v,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Téléphone'),
-            ),
-          ],
+        content: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: name,
+                onChanged: (v) => name = v,
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty)
+                        ? 'Le nom est obligatoire.'
+                        : null,
+                decoration: const InputDecoration(labelText: 'Nom'),
+              ),
+              TextFormField(
+                initialValue: phone,
+                onChanged: (v) => phone = v,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Téléphone'),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -142,15 +151,22 @@ class _CollectorDetailScreenState extends State<CollectorDetailScreen> {
             child: const Text('Annuler'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                Navigator.pop(dialog, true);
+              }
+            },
             child: const Text('Enregistrer'),
           ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
-    await _run(() => _service.update(user.id,
-        name: name.trim(), phone: phone.trim()));
+    await _run(() => _service.update(
+      user.id,
+      name: name.trim(),
+      phone: phone.trim().isEmpty ? '' : phone.trim(),
+    ));
   }
 
   Widget _card(Widget child) {
