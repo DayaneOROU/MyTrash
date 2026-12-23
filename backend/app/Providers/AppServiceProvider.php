@@ -60,5 +60,7 @@ class AppServiceProvider extends ServiceProvider
                 ], 429, $headers)
             );
         });
+
+        \App\Models\Report::observe(\App\Observers\ReportObserver::class);
     }
 }
