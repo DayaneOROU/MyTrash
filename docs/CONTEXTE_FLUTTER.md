@@ -170,6 +170,8 @@ Tous exigent un jeton. Les chemins sont à passer à `ApiClient` sans `/api`.
 | GET | `/auth/me` | — | `body['user']` |
 | PATCH | `/auth/me` | `name?`, `phone?`, `address_note?` (optionnels, `phone`/`address_note` nullables) | `body['user']` + `message` |
 | POST | `/auth/change-password` | `current_password`, `password`, `password_confirmation` | `body['user']` |
+| POST | `/auth/forgot-password` | `email` (public, limité) | `message` neutre (code à 6 chiffres, 15 min) |
+| POST | `/auth/reset-password` | `email`, `code` (6 chiffres), `password`, `password_confirmation` (public, limité) | `message` |
 | POST | `/auth/logout` | — | 204 |
 | GET | `/sector` | — | `CurrentSector?` |
 

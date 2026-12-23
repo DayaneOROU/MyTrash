@@ -38,5 +38,27 @@ class AppServiceProvider extends ServiceProvider
                 ], 429, $headers)
             );
         });
+
+        RateLimiter::for('password-forgot', function (Request $request) {
+            $key = 'password-forgot|'.mb_strtolower(trim((string) $request->input('email'))).'|'.$request->ip();
+
+            return Limit::perMinute(5)->by($key)->response(
+                fn (Request $request, array $headers) => response()->json([
+                    'message' => 'Trop de demandes. Réessayez dans une minute.',
+                    'code' => 'too_many_attempts',
+                ], 429, $headers)
+            );
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            $key = 'password-reset|'.mb_strtolower(trim((string) $request->input('email'))).'|'.$request->ip();
+
+            return Limit::perMinute(10)->by($key)->response(
+                fn (Request $request, array $headers) => response()->json([
+                    'message' => 'Trop de tentatives. Réessayez dans une minute.',
+                    'code' => 'too_many_attempts',
+                ], 429, $headers)
+            );
+        });
     }
 }

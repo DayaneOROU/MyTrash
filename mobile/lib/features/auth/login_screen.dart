@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 import '../../providers/auth_provider.dart';
 
@@ -40,6 +41,14 @@ class _LoginScreenState extends State<LoginScreen> {
     auth.clearError();
   }
 
+  Future<void> _openForgotPassword() async {
+    final auth = context.read<AuthProvider>();
+    auth.clearError();
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()));
+    auth.clearError();
+  }
+
   void _clearErrorOnEdit(String _) {
     final auth = context.read<AuthProvider>();
     if (auth.error != null) auth.clearError();
@@ -58,7 +67,10 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - 64).clamp(0, double.infinity),
+                minHeight: (constraints.maxHeight - 64).clamp(
+                  0,
+                  double.infinity,
+                ),
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -172,6 +184,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? 'Saisissez votre mot de passe.'
                                     : null,
                               ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: auth.busy
+                                      ? null
+                                      : _openForgotPassword,
+                                  child: const Text('Mot de passe oublié ?'),
+                                ),
+                              ),
                               if (auth.error != null) ...[
                                 const SizedBox(height: 16),
                                 Container(
@@ -198,8 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           auth.error!,
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
-                                                color:
-                                                    colors.onErrorContainer,
+                                                color: colors.onErrorContainer,
                                               ),
                                         ),
                                       ),
