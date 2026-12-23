@@ -120,7 +120,7 @@ CollectorMapScreen
 | Étape | Appel |
 |---|---|
 | Ouverture | `currentPosition()` puis `GET /collector/route?latitude=&longitude=` |
-| Recalcul | bouton, et après chaque ramassage (`CollectButton.onCollected`) |
+| Recalcul | bouton, et après chaque ramassage (`CollectButton.onChanged`) |
 | Position envoyée | `POST /collector/location` à l'ouverture seulement |
 | Aucun arrêt | `EmptyView('Rien à collecter')` |
 | Permission refusée | message + invitation à l'activer, pas de plantage |

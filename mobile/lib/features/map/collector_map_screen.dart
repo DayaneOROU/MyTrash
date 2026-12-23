@@ -9,6 +9,7 @@ import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../models/route_response.dart';
+import 'map_constants.dart';
 import 'route_provider.dart';
 import 'route_service.dart';
 import 'widgets/stop_tile.dart';
@@ -26,8 +27,39 @@ class CollectorMapScreen extends StatelessWidget {
   }
 }
 
-class _CollectorMapView extends StatelessWidget {
+class _CollectorMapView extends StatefulWidget {
   const _CollectorMapView();
+
+  @override
+  State<_CollectorMapView> createState() => _CollectorMapViewState();
+}
+
+class _CollectorMapViewState extends State<_CollectorMapView> {
+  RouteProvider? _provider;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final provider = context.read<RouteProvider>();
+    if (_provider != provider) {
+      _provider?.removeListener(_onProviderChanged);
+      _provider = provider..addListener(_onProviderChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _provider?.removeListener(_onProviderChanged);
+    super.dispose();
+  }
+
+  void _onProviderChanged() {
+    final message = _provider?.refreshError;
+    if (message == null || !mounted) return;
+    _provider?.clearRefreshError();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +78,8 @@ class _CollectorMapView extends StatelessWidget {
       ),
       body: switch (provider.state) {
         LoadState.loading => const LoadingView(),
-        LoadState.error => ErrorView(provider.error!, onRetry: provider.load),        LoadState.ready => _content(context, provider),
+        LoadState.error => ErrorView(provider.error!, onRetry: provider.load),
+        LoadState.ready => _content(context, provider),
       },
     );
   }
@@ -88,21 +121,27 @@ class _CollectorMapView extends StatelessWidget {
     final stops = [
       for (final step in route.steps) LatLng(step.latitude, step.longitude),
     ];
+    final allPoints = [start, ...stops];
+    final sameSpot = allPoints.every(
+      (p) => p.latitude == start.latitude && p.longitude == start.longitude,
+    );
     final line = [for (final p in route.geometry) LatLng(p[0], p[1])];
 
     return FlutterMap(
       key: ObjectKey(route),
-      options: MapOptions(
-        initialCameraFit: CameraFit.coordinates(
-          coordinates: [start, ...stops],
-          padding: const EdgeInsets.all(48),
-          maxZoom: 17,
-        ),
-      ),
+      options: sameSpot
+          ? MapOptions(initialCenter: start, initialZoom: 17)
+          : MapOptions(
+              initialCameraFit: CameraFit.coordinates(
+                coordinates: allPoints,
+                padding: const EdgeInsets.all(48),
+                maxZoom: 17,
+              ),
+            ),
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.example.mobile',
+          userAgentPackageName: osmUserAgentPackageName,
         ),
         if (line.length > 1)
           PolylineLayer(
@@ -121,8 +160,8 @@ class _CollectorMapView extends StatelessWidget {
               ),
           ],
         ),
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
+        SimpleAttributionLayer(
+          builder: (_) => const Text('OpenStreetMap contributors'),
         ),
       ],
     );

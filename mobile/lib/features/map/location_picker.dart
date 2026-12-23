@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/location/device_location.dart';
+import 'map_constants.dart';
 
 Future<GeoPoint?> pickLocation(BuildContext context, {GeoPoint? initial}) {
   return Navigator.of(context).push<GeoPoint>(
@@ -63,9 +64,9 @@ class _LocationPickerScreenState extends State<_LocationPickerScreen> {
 
   void _validate() {
     final center = _center!;
-    Navigator.of(context).pop<GeoPoint>(
-      (latitude: center.latitude, longitude: center.longitude),
-    );
+    Navigator.of(
+      context,
+    ).pop<GeoPoint>((latitude: center.latitude, longitude: center.longitude));
   }
 
   @override
@@ -90,10 +91,10 @@ class _LocationPickerScreenState extends State<_LocationPickerScreen> {
                     TileLayer(
                       urlTemplate:
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.example.mobile',
+                      userAgentPackageName: osmUserAgentPackageName,
                     ),
-                    const SimpleAttributionWidget(
-                      source: Text('OpenStreetMap contributors'),
+                    SimpleAttributionLayer(
+                      builder: (_) => const Text('OpenStreetMap contributors'),
                     ),
                   ],
                 ),

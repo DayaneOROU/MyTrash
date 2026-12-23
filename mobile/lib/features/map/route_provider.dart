@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/location/device_location.dart';
@@ -13,6 +15,7 @@ class RouteProvider extends ChangeNotifier {
   LoadState state = LoadState.loading;
   RouteResponse? route;
   String? error;
+  String? refreshError;
   bool busy = false;
   bool _positionSent = false;
   bool _disposed = false;
@@ -20,36 +23,54 @@ class RouteProvider extends ChangeNotifier {
   Future<void> load() async {
     if (busy) return;
     busy = true;
+    error = null;
+    refreshError = null;
     if (route == null) state = LoadState.loading;
     _notify();
 
     try {
       final point = await currentPosition();
       if (point == null) {
-        error = 'Activez la localisation et autorisez l’application.';
-        state = LoadState.error;
+        _setFailure('Activez la localisation et autorisez l’application.');
       } else {
-        await _sendOnce(point);
+        _sendOnce(point);
         route = await _service.route(point);
         state = LoadState.ready;
       }
     } on ApiException catch (e) {
-      error = e.message;
-      state = LoadState.error;
+      _setFailure(e.message);
     } catch (_) {
-      error = 'Une erreur inattendue est survenue.';
-      state = LoadState.error;
+      _setFailure('Une erreur inattendue est survenue.');
     }
     busy = false;
     _notify();
   }
 
-  Future<void> _sendOnce(GeoPoint point) async {
+  void clearRefreshError() {
+    refreshError = null;
+  }
+
+  void _setFailure(String message) {
+    if (route == null) {
+      error = message;
+      state = LoadState.error;
+    } else {
+      refreshError = message;
+    }
+  }
+
+  void _sendOnce(GeoPoint point) {
     if (_positionSent) return;
+    _positionSent = true;
+    unawaited(_postLocation(point));
+  }
+
+  Future<void> _postLocation(GeoPoint point) async {
     try {
       await _service.sendLocation(point);
-      _positionSent = true;
-    } on ApiException catch (_) {}
+    } catch (_) {
+      _positionSent = false;
+    }
   }
 
   void _notify() {

@@ -45,7 +45,10 @@ class _PositionStepState extends State<PositionStep> {
 
   Future<void> _pickOnMap() async {
     final point = await pickLocation(context, initial: widget.position);
-    if (point != null && mounted) widget.onChanged(point);
+    if (point != null && mounted) {
+      setState(() => _message = null);
+      widget.onChanged(point);
+    }
   }
 
   @override

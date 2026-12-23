@@ -298,7 +298,7 @@ class HouseholdHomeScreen extends StatelessWidget {
 
 **Règles d'écran**
 
-- Trois états sur tout écran qui charge : chargement (`LoadingView`), liste vide (`EmptyView('message')`), erreur (`ErrorView(message, onRetry)`).
+- Trois états sur tout écran qui charge : chargement (`LoadingView`), liste vide (`EmptyView('message')`), erreur (`ErrorView(message, onRetry: ...)`).
 - Bouton désactivé pendant une requête (aucun double appui).
 - Action destructive ou irréversible : boîte de confirmation.
 - Message d'erreur = `ApiException.message`, ou `firstErrorFor(champ)` sous un champ de formulaire.
@@ -311,7 +311,7 @@ class HouseholdHomeScreen extends StatelessWidget {
 | Élément | Fichier |
 |---|---|
 | `LoadState` | `core/state/load_state.dart` |
-| `LoadingView()`, `EmptyView(message)`, `ErrorView(message, onRetry)`, `StatusChip(status)` | `core/widgets/` |
+| `LoadingView()`, `EmptyView(message)`, `ErrorView(message, onRetry: ...)`, `StatusChip(status)` | `core/widgets/` |
 | `currentPosition()` → `({double latitude, double longitude})?` (null si refusé) | `core/location/device_location.dart` |
 | `pickLocation(context, {initial})` → même type, ouvre le sélecteur de position | `features/map/location_picker.dart` |
 | `formatDateTime(DateTime?)`, `formatDate(DateTime?)` | `core/utils/format.dart` |

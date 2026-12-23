@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/location/device_location.dart';
-import 'widgets/position_step.dart';
 import '../../providers/auth_provider.dart';
+import 'widgets/position_step.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,6 +13,8 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -22,6 +24,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _address = TextEditingController();
   int _step = 0;
   GeoPoint? _position;
+  bool _obscurePassword = true;
+  bool _obscureConfirmation = true;
 
   @override
   void dispose() {
@@ -37,8 +41,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _required(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Champ obligatoire' : null;
 
-  String? _validateEmail(String? value) =>
-      (value == null || !value.contains('@')) ? 'E-mail invalide' : null;
+  String? _validateEmail(String? value) {
+    final text = value?.trim() ?? '';
+    if (!_emailPattern.hasMatch(text)) return 'E-mail invalide';
+    return null;
+  }
 
   String? _validatePassword(String? value) {
     final text = value ?? '';
@@ -50,13 +57,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
+  void _clearErrorOnEdit(String _) {
+    final auth = context.read<AuthProvider>();
+    if (auth.error != null) auth.clearError();
+  }
+
+  void _backToInfo() {
+    context.read<AuthProvider>().clearError();
+    setState(() => _step = 0);
+  }
+
   void _next() {
+    FocusScope.of(context).unfocus();
     if (_formKey.currentState!.validate()) {
+      context.read<AuthProvider>().clearError();
       setState(() => _step = 1);
     }
   }
 
   Future<void> _register() async {
+    FocusScope.of(context).unfocus();
     final position = _position;
     if (position == null) return;
     final auth = context.read<AuthProvider>();
@@ -90,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _step = 0);
+        if (!didPop) _backToInfo();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -110,7 +130,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onSubmit: _register,
                     busy: auth.busy,
                     error:
-                        auth.failure?.firstErrorFor('latitude') ?? auth.error,
+                        auth.failure?.firstErrorFor('latitude') ??
+                        auth.failure?.firstErrorFor('longitude') ??
+                        auth.error,
                   ),
           ),
         ),
@@ -119,6 +141,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _infoStep(AuthProvider auth) {
+    final hasFieldError = auth.failure?.fieldErrors.isNotEmpty ?? false;
+
     return Form(
       key: _formKey,
       child: Column(
@@ -127,13 +151,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           TextFormField(
             controller: _name,
+            maxLength: 255,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Nom'),
+            onChanged: _clearErrorOnEdit,
+            decoration: InputDecoration(
+              labelText: 'Nom',
+              errorText: auth.failure?.firstErrorFor('name'),
+            ),
             validator: _required,
           ),
           TextFormField(
             controller: _email,
+            maxLength: 255,
             keyboardType: TextInputType.emailAddress,
+            onChanged: _clearErrorOnEdit,
             decoration: InputDecoration(
               labelText: 'E-mail',
               errorText: auth.failure?.firstErrorFor('email'),
@@ -142,31 +173,73 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           TextFormField(
             controller: _phone,
+            maxLength: 30,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
+            onChanged: _clearErrorOnEdit,
+            decoration: InputDecoration(
               labelText: 'Téléphone (facultatif)',
+              errorText: auth.failure?.firstErrorFor('phone'),
             ),
           ),
           TextFormField(
             controller: _password,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Mot de passe'),
+            obscureText: _obscurePassword,
+            onChanged: _clearErrorOnEdit,
+            decoration: InputDecoration(
+              labelText: 'Mot de passe',
+              errorText: auth.failure?.firstErrorFor('password'),
+              suffixIcon: IconButton(
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+                tooltip: _obscurePassword
+                    ? 'Afficher le mot de passe'
+                    : 'Masquer le mot de passe',
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+              ),
+            ),
             validator: _validatePassword,
           ),
           TextFormField(
             controller: _confirmation,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Confirmation'),
+            obscureText: _obscureConfirmation,
+            onChanged: _clearErrorOnEdit,
+            decoration: InputDecoration(
+              labelText: 'Confirmation',
+              suffixIcon: IconButton(
+                onPressed: () => setState(
+                  () => _obscureConfirmation = !_obscureConfirmation,
+                ),
+                tooltip: _obscureConfirmation
+                    ? 'Afficher le mot de passe'
+                    : 'Masquer le mot de passe',
+                icon: Icon(
+                  _obscureConfirmation
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+              ),
+            ),
             validator: (value) =>
                 value == _password.text ? null : 'Les mots de passe diffèrent',
           ),
           TextFormField(
             controller: _address,
-            decoration: const InputDecoration(
+            maxLength: 255,
+            onChanged: _clearErrorOnEdit,
+            decoration: InputDecoration(
               labelText: 'Repère d’adresse (facultatif)',
+              errorText: auth.failure?.firstErrorFor('address_note'),
             ),
           ),
-          if (auth.error != null) Text(auth.error!),
+          if (auth.error != null && !hasFieldError)
+            Text(
+              auth.error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           FilledButton(onPressed: _next, child: const Text('Continuer')),
         ],
       ),
