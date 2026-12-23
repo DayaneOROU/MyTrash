@@ -20,6 +20,8 @@ class HouseholdHomeProvider extends ChangeNotifier {
   Future<void> load() async {
     state = LoadState.loading;
     error = null;
+    actionError = null;
+    locationRequired = false;
     notifyListeners();
     await _refreshStatus();
   }

@@ -25,6 +25,7 @@ class SectorChangeProvider extends ChangeNotifier {
 
   Future<void> load() async {
     state = LoadState.loading;
+    error = null;
     notifyListeners();
     try {
       final loadedSectors = await _service.sectors();
@@ -65,6 +66,7 @@ class SectorChangeProvider extends ChangeNotifier {
   }
 
   Future<String> send(int toSectorId, String reason) async {
+    if (sending) return '';
     sending = true;
     notifyListeners();
     String message;

@@ -101,7 +101,18 @@ class _AdminHouseholdsScreenState extends State<AdminHouseholdsScreen> {
                         );
                       }
                       if (provider.households.isEmpty) {
-                        return const EmptyView('Aucun ménage trouvé.');
+                        return RefreshIndicator(
+                          onRefresh: () => _refresh(provider),
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: const [
+                              SizedBox(
+                                height: 260,
+                                child: EmptyView('Aucun ménage trouvé.'),
+                              ),
+                            ],
+                          ),
+                        );
                       }
 
                       final hasMore = provider.meta?.hasNextPage ?? false;

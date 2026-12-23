@@ -113,10 +113,13 @@ class _RequestFormState extends State<_RequestForm> {
   }
 
   Future<void> _send() async {
-    final messenger = ScaffoldMessenger.of(context);
     final provider = context.read<SectorChangeProvider>();
+    if (provider.sending || _sectorId == null) return;
+    final messenger = ScaffoldMessenger.of(context);
     final message = await provider.send(_sectorId!, _reason.text);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (message.isNotEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override

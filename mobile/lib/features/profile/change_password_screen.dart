@@ -33,7 +33,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (value == null || value.length < 8) {
       return 'Le mot de passe doit contenir au moins 8 caractères.';
     }
-    if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
+    if (!RegExp(r'\p{L}', unicode: true).hasMatch(value) ||
         !RegExp(r'\d').hasMatch(value)) {
       return 'Ajoutez au moins une lettre et un chiffre.';
     }
@@ -43,17 +43,23 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return null;
   }
 
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+  void _clearErrorOnEdit(String _) {
+    final auth = context.read<AuthProvider>();
+    if (auth.error != null) auth.clearError();
+  }
 
-    await context.read<AuthProvider>().changePassword(
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    final auth = context.read<AuthProvider>();
+    if (auth.busy || !_formKey.currentState!.validate()) return;
+
+    await auth.changePassword(
       _currentController.text,
       _passwordController.text,
       _confirmationController.text,
     );
 
     if (!mounted) return;
-    final auth = context.read<AuthProvider>();
     if (auth.error == null && !widget.forced) {
       Navigator.of(context).pop(true);
     }
@@ -87,6 +93,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final auth = context.watch<AuthProvider>();
     return PopScope(
       canPop: !widget.forced,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) context.read<AuthProvider>().clearError();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Changer le mot de passe'),
@@ -121,6 +130,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ],
                 TextFormField(
                   controller: _currentController,
+                  onChanged: _clearErrorOnEdit,
                   obscureText: _obscureCurrent,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -146,6 +156,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordController,
+                  onChanged: _clearErrorOnEdit,
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -175,6 +186,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _confirmationController,
+                  onChanged: _clearErrorOnEdit,
                   obscureText: _obscureConfirmation,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),

@@ -63,11 +63,14 @@ class _HouseholdHomeView extends StatelessWidget {
                     user?.longitude == null ||
                     home.locationRequired)
                   _LocationPrompt(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const HouseholdLocationScreen(),
-                      ),
-                    ),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HouseholdLocationScreen(),
+                        ),
+                      );
+                      if (context.mounted) await home.load();
+                    },
                   ),
                 if (home.pending != null) ...[
                   PendingCard(

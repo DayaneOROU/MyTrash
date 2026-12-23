@@ -24,6 +24,7 @@ class CollectorReportsProvider extends ChangeNotifier {
   Future<void> load() async {
     final request = ++_request;
     loadingMore = false;
+    error = null;
     if (state == LoadState.error) {
       state = LoadState.loading;
       notifyListeners();
