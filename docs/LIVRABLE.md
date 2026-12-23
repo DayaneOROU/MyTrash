@@ -14,7 +14,7 @@
 
 ### 1.1 Problème
 
-Les éboueurs effectuent leurs tournées dans les quartiers sans savoir à l'avance quelles poubelles sont pleines. Ils passent par erreur devant certaines poubelles vides tout en manquant d'autres pleinnes, ce qui génère des trajets inutiles et un service irrégulier pour les ménages.
+Les éboueurs effectuent leurs tournées dans les quartiers sans savoir à l'avance quelles poubelles sont pleines. Ils passent par erreur devant certaines poubelles vides tout en manquant d'autres pleines, ce qui génère des trajets inutiles et un service irrégulier pour les ménages.
 
 ### 1.2 Solution proposée
 
@@ -22,7 +22,7 @@ MyTrash met en relation les ménages et les éboueurs d'un même secteur. Un mé
 
 ### 1.3 Objectifs
 
-- Permettre au ménage de signaler rapidement une poubelle pleine et d'annuler le signal s'il est annulé par erreur.
+- Permettre au ménage de signaler rapidement une poubelle pleine et d'annuler le signal s'il a été fait par erreur.
 - Donner aux éboueurs une vue claire des signalements actifs de leur secteur, triés par proximité, avec un tracé d'itinéraire.
 - Fournir aux administrateurs de secteur un tableau de bord statistiques et une interface de gestion des éboueurs et des ménages.
 - Garantir que chaque acteur ne voit que les données de son secteur via un mécanisme d'authentification fort et de cloisonnement côté serveur.
@@ -33,11 +33,11 @@ MyTrash met en relation les ménages et les éboueurs d'un même secteur. Un mé
 
 ### 2.1 Acteurs et rôles
 
-| Rôle | Système concerné | Périmée de visibilité |
+| Rôle | Système concerné | Périmètre de visibilité |
 |---|---|---|
 | Super admin | Web uniquement (Blade + Tabler) | Tous les secteurs, tous les comptes |
 | Admin de secteur | Web + Mobile | Son seul secteur |
-| Éboueur | Mobile uniquement | Ses seuls signalements et ménages de secteur |
+| Éboueur | Mobile uniquement | Ses seuls signalements et ménages du secteur |
 | Ménage | Mobile uniquement | Ses propres signalements |
 
 Quatre valeurs d'enum `App\Enums\Role` gèrent l'accès : `super_admin`, `sector_admin`, `collector`, `household`.
@@ -54,7 +54,7 @@ Quatre valeurs d'enum `App\Enums\Role` gèrent l'accès : `super_admin`, `sector
 | BF-06 | Annuler son signalement en attente | Ménage | Must |
 | BF-07 | Voir l'historique complet de ses signalements paginé | Ménage | Must |
 | BF-08 | Mettre à jour sa position GPS → recalcul du secteur | Ménage | Must |
-| BF-09 | Voir la liste des signalements pendus de son secteur | Éboueur | Must |
+| BF-09 | Voir la liste des signalements en attente de son secteur | Éboueur | Must |
 | BF-10 | Confirmer le ramassage (`collected`) | Éboueur | Must |
 | BF-11 | Voir la tournée optimisée avec arrêts numérotés | Éboueur | Must |
 | BF-12 | Voir la carte OpenStreetMap des ménages de son secteur | Éboueur | Should |
@@ -117,7 +117,7 @@ Le mobile communique exclusivement avec le backend via `https://api/*` en JSON. 
 | Base de données | MySQL 8.4 | Stockage JSON pour les boundaries GeoJSON, soft deletes natifs, trigger audit_logs. |
 | Vue web admin | Blade + Breeze + Tabler | Rendu côté serveur rapide, composants Tailwind pré-faits, pas de complexité SPA. |
 | Cartographie mobile | flutter_map + Leaflet côté web | OpenStreetMap gratuit, bibliothèque Flutter légère et bien maintenue. |
-| Routing mobile | go_router | Navigation declarative supportant deep links et state management intégré. |
+| Routing mobile | go_router | Navigation déclarative supportant deep links et state management intégré. |
 | État mobile | Provider | Pattern ChangeNotifier simple et bien adapté aux apps petites/moyennes. |
 | Géolocalisation | geolocator | Accède au GPS natif Android/iOS avec gestion fine des permissions. |
 | Stockage local | flutter_secure_storage | Sauvegarde sécurisée du token Sanctum (keystore Android / Keychain iOS). |
@@ -165,7 +165,7 @@ flowchart LR
   H --> L[Voir carte ménages secteur]
   H --> M[Demander changement secteur]
   N[Admin secteur] --> B
-  N --> N[Dashboard stats]
+  N --> N1[Dashboard stats]
   N --> N2[Rechercher ménages]
   N --> N3[Gérer éboueurs]
   N --> N4[Filtrer signalements]
@@ -356,7 +356,7 @@ stateDiagram-v2
 
 ### 5.1 Parcours ménage
 
-1. **Inscription** : deux étapes obligatoires — saisie des infos (nom, e-mail, téléphone, mot de passe) puis sélection de la position GPS (par capteur ou carte interactive). Le secteur est déduit automatiquement. Si la position est hors secteur couvré, validation refusée.
+1. **Inscription** : deux étapes obligatoires — saisie des infos (nom, e-mail, téléphone, mot de passe) puis sélection de la position GPS (par capteur ou carte interactive). Le secteur est déduit automatiquement. Si la position est hors des secteurs couverts, validation refusée.
 2. **Connexion** : e-mail + mot de passe. Premier login si `must_change_password = true` → redirection forcée vers l'écran de modification. Sinon, accès direct au shell par rôle.
 3. **Accueil** : affichage du secteur, état libre/en attente. Bouton central « Poubelle pleine ».
 4. **Signalement** : confirmation → création d'un `Report pending`. Un seul signalement en attente par ménage possible (409 sinon). Affiche une `PendingCard` avec date et bouton annuler.
@@ -375,7 +375,7 @@ stateDiagram-v2
 ### 5.3 Parcours admin de secteur
 
 1. **Tableau de bord** : compteurs globaux (`households`, `collectors`, `pending_reports`, `collected_today`). Switch 7/30 jours pour la série quotidienne.
-2. **Signallements** : liste filtrable par statut (`pending`, `collected`, `cancelled`), période (`from`, `to`), page. Tri décroissant par `reported_at`.
+2. **Signalements** : liste filtrable par statut (`pending`, `collected`, `cancelled`), période (`from`, `to`), page. Tri décroissant par `reported_at`.
 3. **Ménages** : recherche debounce (400 ms) sur nom/telephone/email. Tuiles avec badge « X en attente ». Clic → fiche détaillée en lecture seule. Gestion des états : LoadingView, EmptyView, ErrorView, pagination infinie.
 4. **Éboueurs** : création (nom, email, telephone, role=collector), activation/désactivation, suppression (soft delete), réinitialisation mot de passe (temporary_password affiché une fois). Recherche et filtre actif/inactif.
 5. **Profil** : section commune à tous les rôles avec boutons modifier, changer mot de passe, déconnexion. Mode forcé bloqué par PopScope.
@@ -405,7 +405,7 @@ stateDiagram-v2
 
 Le backend utilise **Sanctum** (v4) avec un format de jeton `<id>|<48 caractères>`. Trois middlewares s'appliquent systématiquement dans cet ordre strict :
 
-1. `auth:sanctum` → valide le jetet Bearer. Absent ou invalide → 401.
+1. `auth:sanctum` → valide le jeton Bearer. Absent ou invalide → 401.
 2. `active` (`EnsureUserIsActive`) → vérifie `is_active = true`. Compte désactivé → 403 `account_disabled`. Ce middleware supprime aussi les jetons de l'utilisateur au passage → le prochain appel retourne 401.
 3. `password.changed` (`EnsurePasswordChanged`) → bloque si `must_change_password = true` → 403 `password_change_required`.
 4. `role:<rôle>` → vérifie le rôle. Accès refusé → 403 `Accès refusé pour votre rôle.`.
@@ -420,7 +420,7 @@ La table `audit_logs` est en **ajout seul** : deux triggers MySQL interdisent UP
 
 - Les coordonnées GPS (`latitude`, `longitude`) sont stockées en `DECIMAL(10,7)` en base.
 - Le token de notification FCM/APNs (**jeton d'appareil**) est sauvegardé dans `flutter_secure_storage` (Android Keystore / iOS Keychain) et supprimé avant `logout`. La valeur brute n'est **jamais** renvoyée par l'API (`DeviceToken.token` exclu des ressources).
-- Les mots de passe sont hachés (bcrypt via `$hashed` cast Laravel). Le mot de passe temporaire envoyé lors d'une création admin par l'admin est affiché **une seule fois** en clair ; il n'existe aucun moyen de le récupérer ensuite.
+- Les mots de passe sont hachés (bcrypt via `$hashed` cast Laravel). Le mot de passe temporaire envoyé lors d'une création d'éboueur par l'admin est affiché **une seule fois** en clair ; il n'existe aucun moyen de le récupérer ensuite.
 - Les comptes utilisent le **soft delete** (`$table->softDeletes();`) sur `users` et `reports`, préservant ainsi l'historique en base.
 - Aucune donnée personnellement identifiable (PII) n'est exposée dans les réponses publiques de l'API.
 
@@ -540,5 +540,5 @@ Le panneau web (Breeze + Tabler) couvre : connexion, dashboard statistiques glob
 3. Empiler les barres dans la série quotidienne (pending + collected + cancelled en stacked bars).
 4. Tests manuels sur émulateur iOS ou appareil physique.
 5. Animations de transitions entre écrans et feedback visuel lors de la soumission.
-6. Rechargement silencieux des providers pour éviter les blanches d'écran complets.
+6. Rechargement silencieux des providers pour éviter les pages blanches plein écran.
 7. Ajouter des commentaires/textes explicatifs aux arrêts de la tournée (numéros de maison).
