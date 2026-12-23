@@ -168,7 +168,10 @@ Tous exigent un jeton. Les chemins sont à passer à `ApiClient` sans `/api`.
 | Méthode | Chemin | Corps / paramètres | Réponse |
 |---|---|---|---|
 | GET | `/auth/me` | — | `body['user']` |
+| PATCH | `/auth/me` | `name?`, `phone?`, `address_note?` (optionnels, `phone`/`address_note` nullables) | `body['user']` + `message` |
 | POST | `/auth/change-password` | `current_password`, `password`, `password_confirmation` | `body['user']` |
+| POST | `/auth/forgot-password` | `email` (public, limité) | `message` neutre (code à 6 chiffres, 15 min) |
+| POST | `/auth/reset-password` | `email`, `code` (6 chiffres), `password`, `password_confirmation` (public, limité) | `message` |
 | POST | `/auth/logout` | — | 204 |
 | GET | `/sector` | — | `CurrentSector?` |
 
@@ -298,7 +301,7 @@ class HouseholdHomeScreen extends StatelessWidget {
 
 **Règles d'écran**
 
-- Trois états sur tout écran qui charge : chargement (`LoadingView`), liste vide (`EmptyView('message')`), erreur (`ErrorView(message, onRetry)`).
+- Trois états sur tout écran qui charge : chargement (`LoadingView`), liste vide (`EmptyView('message')`), erreur (`ErrorView(message, onRetry: ...)`).
 - Bouton désactivé pendant une requête (aucun double appui).
 - Action destructive ou irréversible : boîte de confirmation.
 - Message d'erreur = `ApiException.message`, ou `firstErrorFor(champ)` sous un champ de formulaire.
@@ -311,7 +314,7 @@ class HouseholdHomeScreen extends StatelessWidget {
 | Élément | Fichier |
 |---|---|
 | `LoadState` | `core/state/load_state.dart` |
-| `LoadingView()`, `EmptyView(message)`, `ErrorView(message, onRetry)`, `StatusChip(status)` | `core/widgets/` |
+| `LoadingView()`, `EmptyView(message)`, `ErrorView(message, onRetry: ...)`, `StatusChip(status)` | `core/widgets/` |
 | `currentPosition()` → `({double latitude, double longitude})?` (null si refusé) | `core/location/device_location.dart` |
 | `pickLocation(context, {initial})` → même type, ouvre le sélecteur de position | `features/map/location_picker.dart` |
 | `formatDateTime(DateTime?)`, `formatDate(DateTime?)` | `core/utils/format.dart` |

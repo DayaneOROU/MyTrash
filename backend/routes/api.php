@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('forgot-password', [\App\Http\Controllers\Api\PasswordResetController::class, 'forgot'])
+        ->middleware('throttle:password-forgot');
+    Route::post('reset-password', [\App\Http\Controllers\Api\PasswordResetController::class, 'reset'])
+        ->middleware('throttle:password-reset');
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
@@ -131,6 +135,9 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
 
     // Secteur de l'utilisateur connecté (pas besoin de rôle).
     Route::get('sector', [Admin\SectorController::class, 'mine'])->name('sector.mine');
+
+    // Modification du profil de l'utilisateur connecté (nom, téléphone, repère d'adresse).
+    Route::patch('auth/me', [\App\Http\Controllers\Api\ProfileController::class, 'update'])->name('auth.profile.update');
 
     // --- Jetons d'appareil (tous rôles) -------------------------------------
     Route::post('device-tokens', [DeviceTokenController::class, 'store'])->name('device-tokens.store');

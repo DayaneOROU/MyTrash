@@ -16,6 +16,7 @@ class AuthProvider extends ChangeNotifier {
   AuthStatus status = AuthStatus.loading;
   User? user;
   String? error;
+  ApiException? failure;
   bool busy = false;
 
   AuthProvider(this._service, this._storage, ApiClient api) {
@@ -94,16 +95,24 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _run(Future<void> Function() action) async {
     busy = true;
     error = null;
+    failure = null;
     notifyListeners();
 
     try {
       await action();
     } on ApiException catch (e) {
       error = e.message;
+      failure = e;
     } catch (_) {
       error = 'Une erreur inattendue est survenue.';
     }
     busy = false;
+    notifyListeners();
+  }
+
+  void clearError() {
+    error = null;
+    failure = null;
     notifyListeners();
   }
 

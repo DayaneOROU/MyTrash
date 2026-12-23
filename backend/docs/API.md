@@ -4379,3 +4379,41 @@ Fichier | Description
 
 Tous ces fichiers sont générés exclusivement par le script ; ils ne contiennent aucune donnée
 inventée.
+
+
+---
+
+## Ajouts post-livraison
+
+### `PATCH /api/auth/me` — modifier son propre profil
+
+Authentifié (`auth:sanctum`, `active`, `password.changed`). Tous rôles.
+Champs acceptés (tous optionnels, les autres clés sont ignorées) :
+- `name` : chaîne non vide, 255 car. max
+- `phone` : chaîne nullable, 30 car. max
+- `address_note` : chaîne nullable, 255 car. max
+
+Réponse `200 OK` :
+```json
+{
+  "message": "Profil mis à jour.",
+  "user": { "...": "UserResource" }
+}
+```
+(Branchement du bouton « Enregistrer » en attente du lot du membre 5.)
+
+### `POST /api/auth/forgot-password` et `POST /api/auth/reset-password`
+
+Routes publiques (limitées par `throttle:password-forgot` et `throttle:password-reset`).
+- `POST /api/auth/forgot-password` (`{ "email": "..." }`) : envoie un code à 6 chiffres valable 15 minutes (haché en base dans `password_reset_codes`). Renvoie toujours `200` avec le même message générique, que le compte existe ou non.
+- `POST /api/auth/reset-password` (`{ "email": "...", "code": "123456", "password": "...", "password_confirmation": "..." }`) : code à usage unique, invalidé après 5 essais erronés. Réinitialise le mot de passe, lève le verrou éventuel et révoque tous les jetons Sanctum.
+
+### Notifications push (FCM HTTP v1)
+
+Utilise les routes existantes `POST /api/device-tokens` et `DELETE /api/device-tokens/{token}`.
+Un `ReportObserver` (enregistré dans `AppServiceProvider`) déclenche l'envoi via `FcmPushService` après validation des transactions (`DB::afterCommit`) :
+- Création d'un signalement `pending` → éboueurs actifs du secteur (`data.type = "report_created"`).
+- Passage d'un signalement à `collected` → ménage concerné (`data.type = "report_collected"`).
+
+Sans `FIREBASE_PROJECT_ID` ni `FIREBASE_CREDENTIALS`, aucun envoi n'est tenté et l'API continue de fonctionner normalement.
+Les jetons retournant `404` / `UNREGISTERED` sont supprimés automatiquement de `device_tokens`.
