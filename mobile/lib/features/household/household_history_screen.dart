@@ -47,7 +47,7 @@ class _HouseholdHistoryView extends StatelessWidget {
                     children: const [
                       SizedBox(
                         height: 360,
-                        child: EmptyView('Aucun signalement pour l’instant'),
+                        child: EmptyView("Aucun signalement pour l'instant"),
                       ),
                     ],
                   )

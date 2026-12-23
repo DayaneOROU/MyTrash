@@ -45,6 +45,7 @@ class _HouseholdHomeView extends StatelessWidget {
         LoadState.ready => RefreshIndicator(
             onRefresh: home.load,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(20),
               children: [
                 Text(

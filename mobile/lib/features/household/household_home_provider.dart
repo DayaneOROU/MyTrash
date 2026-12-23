@@ -18,7 +18,7 @@ class HouseholdHomeProvider extends ChangeNotifier {
   bool locationRequired = false;
 
   Future<void> load() async {
-    state = LoadState.loading;
+    if (state != LoadState.ready) state = LoadState.loading;
     error = null;
     actionError = null;
     locationRequired = false;
@@ -40,8 +40,11 @@ class HouseholdHomeProvider extends ChangeNotifier {
       await _refreshStatus();
     } on ApiException catch (e) {
       actionError = e.message;
-      locationRequired = e.statusCode == 422;
-      if (e.statusCode == 409) await _refreshStatus();
+      locationRequired =
+          e.statusCode == 422 ||
+          e.fieldErrors.containsKey('latitude') ||
+          e.message.toLowerCase().contains('position');
+      if (e.statusCode == 409 && !locationRequired) await _refreshStatus();
     } catch (_) {
       actionError = 'Une erreur inattendue est survenue.';
     }

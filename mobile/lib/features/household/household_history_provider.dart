@@ -19,11 +19,9 @@ class HouseholdHistoryProvider extends ChangeNotifier {
   bool loadingMore = false;
 
   Future<void> load() async {
-    state = LoadState.loading;
+    if (reports.isEmpty) state = LoadState.loading;
     error = null;
     paginationError = null;
-    reports = [];
-    meta = null;
     notifyListeners();
 
     try {
