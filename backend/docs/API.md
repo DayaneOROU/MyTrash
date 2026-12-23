@@ -4379,3 +4379,25 @@ Fichier | Description
 
 Tous ces fichiers sont générés exclusivement par le script ; ils ne contiennent aucune donnée
 inventée.
+
+
+---
+
+## Ajouts post-livraison
+
+### `PATCH /api/auth/me` — modifier son propre profil
+
+Authentifié (`auth:sanctum`, `active`, `password.changed`). Tous rôles.
+Champs acceptés (tous optionnels, les autres clés sont ignorées) :
+- `name` : chaîne non vide, 255 car. max
+- `phone` : chaîne nullable, 30 car. max
+- `address_note` : chaîne nullable, 255 car. max
+
+Réponse `200 OK` :
+```json
+{
+  "message": "Profil mis à jour.",
+  "user": { "...": "UserResource" }
+}
+```
+(Branchement du bouton « Enregistrer » en attente du lot du membre 5.)

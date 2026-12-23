@@ -132,6 +132,9 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
     // Secteur de l'utilisateur connecté (pas besoin de rôle).
     Route::get('sector', [Admin\SectorController::class, 'mine'])->name('sector.mine');
 
+    // Modification du profil de l'utilisateur connecté (nom, téléphone, repère d'adresse).
+    Route::patch('auth/me', [\App\Http\Controllers\Api\ProfileController::class, 'update'])->name('auth.profile.update');
+
     // --- Jetons d'appareil (tous rôles) -------------------------------------
     Route::post('device-tokens', [DeviceTokenController::class, 'store'])->name('device-tokens.store');
     Route::delete('device-tokens/{token}', [DeviceTokenController::class, 'destroy'])

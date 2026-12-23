@@ -168,6 +168,7 @@ Tous exigent un jeton. Les chemins sont à passer à `ApiClient` sans `/api`.
 | Méthode | Chemin | Corps / paramètres | Réponse |
 |---|---|---|---|
 | GET | `/auth/me` | — | `body['user']` |
+| PATCH | `/auth/me` | `name?`, `phone?`, `address_note?` (optionnels, `phone`/`address_note` nullables) | `body['user']` + `message` |
 | POST | `/auth/change-password` | `current_password`, `password`, `password_confirmation` | `body['user']` |
 | POST | `/auth/logout` | — | 204 |
 | GET | `/sector` | — | `CurrentSector?` |
