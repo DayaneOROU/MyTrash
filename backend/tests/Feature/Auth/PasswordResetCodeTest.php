@@ -138,4 +138,52 @@ class PasswordResetCodeTest extends TestCase
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['code']);
     }
+
+    public function test_limits_daily_code_requests_to_five_with_same_response(): void
+    {
+        Mail::fake();
+
+        $firstMessage = null;
+        for ($i = 0; $i < 5; $i++) {
+            $response = $this->postJson('/api/auth/forgot-password', [
+                'email' => 'alice@example.test',
+            ])->assertOk();
+            $firstMessage ??= $response->json('message');
+        }
+
+        Mail::assertSent(PasswordResetCodeMail::class, 5);
+        $this->assertSame(5, PasswordResetCode::where('email', 'alice@example.test')->count());
+
+        $this->travel(2)->minutes();
+
+        $blockedExisting = $this->postJson('/api/auth/forgot-password', [
+            'email' => 'alice@example.test',
+        ])->assertOk();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/forgot-password', [
+                'email' => 'unknown@example.test',
+            ])->assertOk();
+        }
+
+        $this->travel(2)->minutes();
+
+        $blockedUnknown = $this->postJson('/api/auth/forgot-password', [
+            'email' => 'unknown@example.test',
+        ])->assertOk();
+
+        $this->assertSame($firstMessage, $blockedExisting->json('message'));
+        $this->assertSame($firstMessage, $blockedUnknown->json('message'));
+        Mail::assertSent(PasswordResetCodeMail::class, 5);
+        $this->assertSame(5, PasswordResetCode::where('email', 'alice@example.test')->count());
+
+        $this->travel(24)->hours();
+
+        $this->postJson('/api/auth/forgot-password', [
+            'email' => 'alice@example.test',
+        ])->assertOk();
+
+        Mail::assertSent(PasswordResetCodeMail::class, 6);
+        $this->assertSame(6, PasswordResetCode::where('email', 'alice@example.test')->count());
+    }
 }

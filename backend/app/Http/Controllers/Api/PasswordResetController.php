@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class PasswordResetController extends Controller
@@ -21,6 +22,10 @@ class PasswordResetController extends Controller
 
     private const MAX_ATTEMPTS = 5;
 
+    private const MAX_DAILY_REQUESTS = 5;
+
+    private const DAILY_WINDOW_SECONDS = 86400;
+
     private const GENERIC_SENT_MESSAGE = "Si un compte actif correspond à cette adresse, un code à 6 chiffres vient d'être envoyé.";
 
     public function __construct(private readonly AuditLogger $auditLogger) {}
@@ -28,6 +33,22 @@ class PasswordResetController extends Controller
     public function forgot(ForgotPasswordRequest $request): JsonResponse
     {
         $email = mb_strtolower(trim($request->validated('email')));
+        $dailyKey = 'password-forgot-daily|'.$email;
+
+        if (RateLimiter::tooManyAttempts($dailyKey, self::MAX_DAILY_REQUESTS)) {
+            return response()->json(['message' => self::GENERIC_SENT_MESSAGE]);
+        }
+
+        RateLimiter::hit($dailyKey, self::DAILY_WINDOW_SECONDS);
+
+        $dailyCount = PasswordResetCode::where('email', $email)
+            ->where('created_at', '>=', now()->subDay())
+            ->count();
+
+        if ($dailyCount >= self::MAX_DAILY_REQUESTS) {
+            return response()->json(['message' => self::GENERIC_SENT_MESSAGE]);
+        }
+
         $user = User::where('email', $email)->where('is_active', true)->first();
 
         if ($user !== null) {
