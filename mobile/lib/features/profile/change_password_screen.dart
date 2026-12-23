@@ -94,7 +94,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return PopScope(
       canPop: !widget.forced,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) context.read<AuthProvider>().clearError();
+        if (didPop && mounted) context.read<AuthProvider>().clearError();
       },
       child: Scaffold(
         appBar: AppBar(

@@ -20,6 +20,7 @@ class HouseholdsProvider extends ChangeNotifier {
   LoadState detailState = LoadState.loading;
   Household? detail;
   String? detailError;
+  int? detailStatusCode;
 
   String _search = '';
   int _requestId = 0;
@@ -28,11 +29,9 @@ class HouseholdsProvider extends ChangeNotifier {
   Future<void> load({String? search}) async {
     if (search != null) _search = search.trim();
     final requestId = ++_requestId;
-    state = LoadState.loading;
+    if (households.isEmpty) state = LoadState.loading;
     error = null;
     isLoadingMore = false;
-    households = [];
-    meta = null;
     notifyListeners();
 
     try {
@@ -89,16 +88,19 @@ class HouseholdsProvider extends ChangeNotifier {
     final requestId = ++_detailRequestId;
     detailState = LoadState.loading;
     detailError = null;
+    detailStatusCode = null;
     detail = null;
     notifyListeners();
 
     try {
-      detail = await _service.detail(id);
+      final loaded = await _service.detail(id);
       if (requestId != _detailRequestId) return;
+      detail = loaded;
       detailState = LoadState.ready;
     } on ApiException catch (e) {
       if (requestId != _detailRequestId) return;
       detailError = e.message;
+      detailStatusCode = e.statusCode;
       detailState = LoadState.error;
     } catch (_) {
       if (requestId != _detailRequestId) return;

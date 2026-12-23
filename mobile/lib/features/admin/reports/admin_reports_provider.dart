@@ -25,10 +25,8 @@ class AdminReportsProvider extends ChangeNotifier {
 
   Future<void> load() async {
     final requestId = ++_requestId;
-    state = LoadState.loading;
+    if (reports.isEmpty) state = LoadState.loading;
     error = null;
-    reports = [];
-    meta = null;
     isLoadingMore = false;
     notifyListeners();
 

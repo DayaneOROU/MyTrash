@@ -65,7 +65,9 @@ class _AdminHouseholdsScreenState extends State<AdminHouseholdsScreen> {
                       context.read<HouseholdsProvider>(),
                     ),
                     textInputAction: TextInputAction.search,
+                    maxLength: 100,
                     decoration: InputDecoration(
+                      counterText: '',
                       labelText: 'Rechercher un ménage',
                       hintText: 'Nom, téléphone ou e-mail',
                       prefixIcon: const Icon(Icons.search),
@@ -108,7 +110,7 @@ class _AdminHouseholdsScreenState extends State<AdminHouseholdsScreen> {
                             children: const [
                               SizedBox(
                                 height: 260,
-                                child: EmptyView('Aucun ménage trouvé.'),
+                                child: EmptyView('Aucun ménage'),
                               ),
                             ],
                           ),

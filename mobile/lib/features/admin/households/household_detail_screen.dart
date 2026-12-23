@@ -28,6 +28,24 @@ class HouseholdDetailScreen extends StatelessWidget {
               return const LoadingView();
             }
             if (provider.detailState == LoadState.error) {
+              if (provider.detailStatusCode == 404) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Ménage introuvable.'),
+                        const SizedBox(height: 16),
+                        OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Retour à la liste'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               return ErrorView(
                 provider.detailError ?? 'Impossible de charger ce ménage.',
                 onRetry: () => provider.loadDetail(householdId),
