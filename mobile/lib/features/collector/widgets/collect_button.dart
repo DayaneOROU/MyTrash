@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class CollectButton extends StatelessWidget {
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../collector_service.dart';
+
+class CollectButton extends StatefulWidget {
   const CollectButton({
     super.key,
     required this.reportId,
@@ -11,11 +16,65 @@ class CollectButton extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
+  State<CollectButton> createState() => _CollectButtonState();
+}
+
+class _CollectButtonState extends State<CollectButton> {
+  bool _busy = false;
+
+  Future<void> _collect() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmer le ramassage ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (confirmed != true) {
+      setState(() => _busy = false);
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final service = CollectorService(context.read<ApiClient>());
+    String message;
+    var changed = false;
+
+    try {
+      await service.collect(widget.reportId);
+      message = 'Ramassage confirmé';
+      changed = true;
+    } on ApiException catch (e) {
+      message = e.statusCode == 409 ? 'Déjà ramassé' : e.message;
+      changed = e.statusCode == 409 || e.statusCode == 404;
+    } catch (_) {
+      message = 'Une erreur inattendue est survenue.';
+    }
+
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (!changed && mounted) setState(() => _busy = false);
+    if (changed) widget.onChanged();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: onChanged,
-      icon: const Icon(Icons.check_circle_outline),
-      label: const Text('CollectButton'),
+    return FilledButton(
+      onPressed: _busy ? null : _collect,
+      child: const Text('Ramassé'),
     );
   }
 }

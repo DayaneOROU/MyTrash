@@ -45,6 +45,7 @@ class _HouseholdHomeView extends StatelessWidget {
         LoadState.ready => RefreshIndicator(
             onRefresh: home.load,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
@@ -63,11 +64,14 @@ class _HouseholdHomeView extends StatelessWidget {
                     user?.longitude == null ||
                     home.locationRequired)
                   _LocationPrompt(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const HouseholdLocationScreen(),
-                      ),
-                    ),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HouseholdLocationScreen(),
+                        ),
+                      );
+                      if (context.mounted) await home.load();
+                    },
                   ),
                 if (home.pending != null) ...[
                   PendingCard(
