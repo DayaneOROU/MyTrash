@@ -1,15 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../models/user.dart';
 import '../../providers/auth_provider.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.extraSections = const []});
+  const ProfileScreen({
+    super.key,
+    this.extraSections = const [],
+    this.showRole = true,
+    this.showSector = true,
+  });
 
   final List<Widget> extraSections;
+  final bool showRole;
+  final bool showSector;
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +31,9 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mon profil')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          _ProfileHeader(user: user),
+          _ProfileHeader(user: user, showRole: showRole),
           const SizedBox(height: 16),
           Card(
             child: Column(
@@ -42,16 +50,18 @@ class ProfileScreen extends StatelessWidget {
                       ? user.phone!
                       : 'Non renseigné',
                 ),
-                _ProfileInfoRow(
-                  icon: Icons.badge_outlined,
-                  label: 'Rôle',
-                  value: user.role.label,
-                ),
-                _ProfileInfoRow(
-                  icon: Icons.map_outlined,
-                  label: 'Secteur',
-                  value: user.sector?.name ?? 'Non défini',
-                ),
+                if (showRole)
+                  _ProfileInfoRow(
+                    icon: Icons.badge_outlined,
+                    label: 'Rôle',
+                    value: user.role.label,
+                  ),
+                if (showSector)
+                  _ProfileInfoRow(
+                    icon: Icons.map_outlined,
+                    label: 'Secteur',
+                    value: user.sector?.name ?? 'Non défini',
+                  ),
               ],
             ),
           ),
@@ -119,9 +129,10 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.user});
+  const _ProfileHeader({required this.user, required this.showRole});
 
   final User user;
+  final bool showRole;
 
   @override
   Widget build(BuildContext context) {
@@ -141,11 +152,13 @@ class _ProfileHeader extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 32,
-              backgroundColor: theme.colorScheme.primaryContainer,
-              foregroundColor: theme.colorScheme.onPrimaryContainer,
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.white,
               child: Text(
                 initials.isEmpty ? '?' : initials,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                ),
               ),
             ),
             const SizedBox(width: 16),
@@ -154,13 +167,15 @@ class _ProfileHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(user.name, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    user.role.label,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.primary,
+                  if (showRole) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      user.role.label,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.primary,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -185,8 +200,8 @@ class _ProfileInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(label, style: Theme.of(context).textTheme.labelMedium),
+      leading: Icon(icon, color: AppTheme.primary),
+      title: Text(label),
       subtitle: Text(value),
     );
   }

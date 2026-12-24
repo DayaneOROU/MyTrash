@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../collector_service.dart';
@@ -10,10 +11,12 @@ class CollectButton extends StatefulWidget {
     super.key,
     required this.reportId,
     required this.onChanged,
+    this.compact = false,
   });
 
   final int reportId;
   final VoidCallback onChanged;
+  final bool compact;
 
   @override
   State<CollectButton> createState() => _CollectButtonState();
@@ -30,6 +33,7 @@ class _CollectButtonState extends State<CollectButton> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Confirmer le ramassage ?'),
+        content: const Text('Cette poubelle sera marquée comme ramassée.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -72,6 +76,21 @@ class _CollectButtonState extends State<CollectButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.compact) {
+      return FilledButton(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          textStyle: const TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        onPressed: _busy ? null : _collect,
+        child: const Text('Ramassé'),
+      );
+    }
     return FilledButton(
       onPressed: _busy ? null : _collect,
       child: const Text('Ramassé'),
